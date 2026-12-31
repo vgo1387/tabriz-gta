@@ -10,6 +10,8 @@ const VehicleScript := preload("res://scripts/vehicle.gd")
 
 const SPAWN := Vector3(0.0, 2.2, 0.0)
 const CAM_NAMES := ["Chase", "Hood", "Cinematic"]
+const QUALITY_NAMES := ["High", "Low", "Ultra"]
+const QUALITY_KEYS := ["high", "low", "ultra"]
 
 var city
 var car: VehicleBody3D
@@ -20,8 +22,10 @@ var info_label: Label
 var hint_label: Label
 var in_car := true
 var cam_mode := 0
-var high_quality := true
+var quality_idx := 0
 var _cam_time := 0.0
+var _shake_time := 0.0
+var _speed_fx := 0.0
 
 func _ready() -> void:
 	city = Node3D.new()
@@ -34,7 +38,7 @@ func _ready() -> void:
 	props.set_script(PropsScript)
 	props.name = "Props"
 	add_child(props)
-	props.build(city.major_routes, city.all_routes)
+	props.build(city.major_routes, city.all_routes, city)
 	print("PROPS OK")
 
 	var traffic := Node3D.new()
@@ -48,7 +52,7 @@ func _ready() -> void:
 	landmarks.set_script(LandmarksScript)
 	landmarks.name = "Landmarks"
 	add_child(landmarks)
-	landmarks.build(city.landmark_anchors)
+	landmarks.build(city.landmark_anchors, city)
 	print("LANDMARKS OK")
 
 	car = VehicleBody3D.new()
@@ -89,7 +93,7 @@ func _ready() -> void:
 	hint_label = Label.new()
 	hint_label.position = Vector2(24.0, 90.0)
 	hint_label.add_theme_font_size_override("font_size", 16)
-	hint_label.text = "F: get out / get in   W A S D: drive   Space: brake   C: camera   F1: graphics   R: reset car"
+	hint_label.text = "F: get out / get in   W A S D: drive   Space: brake   C: camera   F1: graphics (High/Low/Ultra)   R: reset car"
 	hud.add_child(hint_label)
 	print("HUD OK")
 
@@ -128,9 +132,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_C:
 				cam_mode = (cam_mode + 1) % CAM_NAMES.size()
 			KEY_F1:
-				high_quality = not high_quality
-				city.set_quality("high" if high_quality else "low")
-				info_label.text = "Graphics: " + ("High" if high_quality else "Low") + "   Camera: " + CAM_NAMES[cam_mode]
+				quality_idx = (quality_idx + 1) % QUALITY_KEYS.size()
+				city.set_quality(QUALITY_KEYS[quality_idx])
+				info_label.text = "Graphics: " + QUALITY_NAMES[quality_idx] + "   Camera: " + CAM_NAMES[cam_mode]
 			KEY_R:
 				car.global_transform = Transform3D(Basis.IDENTITY, SPAWN)
 				car.linear_velocity = Vector3.ZERO
@@ -155,6 +159,7 @@ func _physics_process(delta: float) -> void:
 		var kmh: int = int(round(car.linear_velocity.length() * 3.6))
 		speed_label.text = "%d km/h" % kmh
 	else:
+		_speed_fx = lerpf(_speed_fx, 0.0, clampf(delta * 6.0, 0.0, 1.0))
 		car.set_physics_process(false)
 		player.set_physics_process(true)
 		var dir := Vector3.ZERO
@@ -182,6 +187,12 @@ func _physics_process(delta: float) -> void:
 
 func _car_camera(delta: float) -> void:
 	_cam_time += delta
+	_shake_time += delta
+	# Speed effect: 0 at low speed, 1 at high speed.
+	var speed := car.linear_velocity.length()
+	var target_fx := clampf((speed - 8.0) / 34.0, 0.0, 1.0)
+	_speed_fx = lerpf(_speed_fx, target_fx, clampf(delta * 2.5, 0.0, 1.0))
+	var shake_amp := _speed_fx * _speed_fx
 	if cam_mode == 0:
 		var behind := car.global_transform.basis.z * 7.6
 		var up := Vector3.UP * 3.1
@@ -189,14 +200,16 @@ func _car_camera(delta: float) -> void:
 		camera.global_position = camera.global_position.lerp(target, clampf(delta * 5.0, 0.0, 1.0))
 		var look := car.global_position + Vector3.UP * 1.3 + car.global_transform.basis.z * -4.0
 		camera.look_at(look, Vector3.UP)
-		camera.fov = 72.0
+		camera.fov = 72.0 + 20.0 * _speed_fx
+		_apply_shake(shake_amp)
 	elif cam_mode == 1:
 		# Hood camera: fixed to the car, looks forward.
 		var t := car.global_transform
 		camera.global_position = t.origin + t.basis * Vector3(0.0, 1.2, 0.4)
 		var look2 := camera.global_position - t.basis.z * 12.0 + Vector3.UP * 0.3
 		camera.look_at(look2, Vector3.UP)
-		camera.fov = 78.0
+		camera.fov = 78.0 + 16.0 * _speed_fx
+		_apply_shake(shake_amp * 1.3)
 	else:
 		# Slow orbit around the car.
 		var ang := _cam_time * 0.3
@@ -204,4 +217,15 @@ func _car_camera(delta: float) -> void:
 		var p := car.global_position + Vector3(cos(ang) * r, 2.6, sin(ang) * r)
 		camera.global_position = camera.global_position.lerp(p, clampf(delta * 3.0, 0.0, 1.0))
 		camera.look_at(car.global_position + Vector3.UP * 0.9, Vector3.UP)
-		camera.fov = 60.0
+		camera.fov = 60.0 + 6.0 * _speed_fx
+
+func _apply_shake(amount: float) -> void:
+	if amount <= 0.0001:
+		return
+	# Small camera rotation jitter; grows with the square of speed.
+	var pitch := sin(_shake_time * 41.0) * 0.012 * amount
+	var yaw := sin(_shake_time * 33.0 + 1.7) * 0.010 * amount
+	var roll := sin(_shake_time * 27.0 + 0.6) * 0.006 * amount
+	camera.rotate_object_local(Vector3.RIGHT, pitch)
+	camera.rotate_object_local(Vector3.UP, yaw)
+	camera.rotate_object_local(Vector3.FORWARD, roll)

@@ -1,3 +1,6 @@
 .godot/
 build/
 *.log
+# The HD asset pack (about 2 GB) is not in git. Unzip the release zip
+# (TabrizGTA_HD_Assets_v2.zip) into the project root to get assets/hd/.
+assets/hd/

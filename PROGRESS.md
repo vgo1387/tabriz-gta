@@ -1,6 +1,27 @@
 # City Building Progress
 
-## Current state (v2)
+## Current state (v3)
+
+### v3: HD asset pack (about 2.0 GB) + building and street detail
+HD asset pack (CC0, not in git; `TabrizGTA_HD_Assets_v2.zip` in Releases, 1.999 GB):
+- 41 ambientCG PBR material sets: 5 facades, 5 bricks, 3 plasters, 3 concretes, 5 tile sets, 3 road/asphalt sets, 2 paving sets, 3 roofs, 2 metals, 2 woods, marble, travertine, 3 sign sheets, rock, grass, ground.
+- `assets/hd/4k/<Set>/` = 4K masters (Color, NormalGL, Roughness, AmbientOcclusion where the set has it); `assets/hd/1k/<Set>/` = 1K runtime copies (25 MB total); `assets/hd/sky/` = 2K + 8K HDRI sky (Poly Haven kloofendal_48d_partly_cloudy).
+- `assets/hd/` is in `.gitignore`. Unzip the release zip in the project root. `tools/fetch_hd_pack.py` downloads, strips unused maps, makes the 1K copies and builds the zip.
+- Runtime tiers in `city.gd::set_quality`: Low = 512 px, High = 1024 px from the 1K copies (default, for Intel HD 620), Ultra = 2048 px decoded from the 4K masters + 8K sky. F1 cycles High / Low / Ultra and swaps material textures live (no reload).
+
+Building detail (all MultiMesh, no extra colliders):
+- 21 wall variants (brick / plaster / concrete / tile / modern facade with its own windows), 4 roof materials (clay, old roof, brown tile, metal) with world-space UVs, 3 road surfaces, 2 sidewalk surfaces.
+- Parapets and marble cornice belts, marble belt above the shop band, wooden shop doors, 2,987 colored shop awnings, 9,134 wall AC units, balconies (slab + metal railing), rooftop water tanks, HVAC boxes, antennas and satellite dishes.
+- Zebra crossings every 240 m on major roads; 3 asphalt variants and 2 sidewalk variants alternate by road.
+- Landmarks now use triplanar PBR textures (bricks, plaster, travertine, rock) instead of flat colours.
+
+Street detail (`props.gd`): 701 traffic lights at major road ends, 837 benches, 700 bins, 482 hydrants, 105 bus stops, 1,600 utility poles, 375 road signs, billboards use sign textures, benches use wood texture.
+
+Car feel (`vehicle.gd`, `main.gd`): 5 gears with RPM simulation (shift up ~5800 RPM, down ~1900, idle 850), procedural 4-cylinder engine sound from `AudioStreamGenerator` (pitch and volume follow RPM and throttle, no audio files), speed FOV on chase (+20 deg) and hood (+16 deg), camera rotation shake that grows with the square of speed, engine force fades near top speed (~220 km/h).
+
+Test: `~/tools/Godot_v4.3-stable_linux.x86_64 --headless --path . --quit-after 30` -> exit 0, 0 errors, 0 warnings, about 5.7 s startup (1K tier).
+
+### v2 details (below)
 
 Verified with: `~/tools/Godot_v4.3-stable_linux.x86_64 --headless --path . --quit-after 20` -> exit 0, 0 errors, 0 warnings (about 2.5 s).
 
@@ -33,6 +54,7 @@ Notes:
   Anchors for Arg, Blue Mosque, Jameh Mosque, Museum and Constitution House come from OSM names in the data. Saat Tower, Bazaar, Maqbaratoshoara and Qari Bridge use approximate coordinates and need a check on screen.
 - Graphics: HDRI sky (kloofendal_48d_partly_cloudy) as sky and reflections, ACES tonemap, glow, SSR, SSAO, SDFGI, volumetric fog, 2-split sun shadows.
 - Car: visible wheels added; visual meshes moved to a sibling node (`CarVisual`) because a `MeshInstance3D` under `VehicleBody3D` triggers a dummy-renderer error in headless runs.
+- Car feel: 5 speed gears with RPM simulation (shift up ~5800 RPM, down ~1900 RPM, idle 850 RPM), procedural four cylinder engine sound from `AudioStreamGenerator` (pitch and volume follow RPM and throttle, no audio files), speed FOV on the chase (+20 deg) and hood (+16 deg) cameras, and a small camera rotation shake that grows with the square of speed. Engine force fades near top speed (~220 km/h).
 - Controls: WASD / arrows drive, Space brake, F exit/enter car, C camera (chase / hood / cinematic), F1 graphics high/low, R reset car.
 
 ### 3. Still open / next
@@ -41,5 +63,6 @@ Notes:
 - Buildings are simple prisms: no roofs detail (parapets, AC units), no awnings, no balconies.
 - Landmarks are stylized, not accurate models; positions listed above need a visual check.
 - OSM data covers central Tabriz only (about 6.5 x 4.9 km); El Goli and the outer ring are not in the map.
-- No engine sound yet; car physics still the simple arcade version (no gears, drift or handbrake).
+- No AI traffic sound or tyre squeal; car physics is still arcade (no drift or handbrake).
+- Engine sound and camera shake are untested on a real audio device and GPU (headless only here).
 - Windows build (`build/TabrizGTA.exe`) must be re-exported with Godot 4.3 export templates; not done in this round.

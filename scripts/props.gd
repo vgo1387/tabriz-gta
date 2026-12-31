@@ -8,6 +8,13 @@ var lamp_count := 0
 var tree_count := 0
 var parked_count := 0
 var billboard_count := 0
+var bench_count := 0
+var bin_count := 0
+var hydrant_count := 0
+var bus_stop_count := 0
+var signal_count := 0
+var pole_count := 0
+var sign_count := 0
 
 const MAX_TREES := 7000
 const MAX_PARKED := 1600
@@ -15,6 +22,8 @@ const MAX_BILLBOARDS := 320
 const MAP_X := 3200.0
 const MAP_Z := 2450.0
 const PARK_KINDS := ["residential", "unclassified", "living_street", "primary", "secondary", "tertiary"]
+const RES_KINDS := ["residential", "unclassified", "living_street", "service"]
+const FURN_KINDS := ["primary", "secondary", "tertiary", "primary_link", "secondary_link", "tertiary_link"]
 
 func _make_mm(mesh: Mesh, mat: Material, xforms: Array, colors: Array = [], node_name: String = "MultiMesh") -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
@@ -41,13 +50,20 @@ func _metal(color: Color, roughness: float, metallic: float = 0.7) -> StandardMa
 	m.metallic = metallic
 	return m
 
-func build(major_routes: Array, all_routes: Array) -> void:
+func build(major_routes: Array, all_routes: Array, city = null) -> void:
 	rng.seed = 20260101
 	_build_lamps(major_routes)
 	_build_trees(all_routes)
 	_build_parked_cars(all_routes)
-	_build_billboards(major_routes)
+	_build_billboards(major_routes, city)
+	_build_traffic_lights(major_routes)
+	_build_benches(major_routes, city)
+	_build_bins_and_hydrants(major_routes)
+	_build_bus_stops(major_routes, city)
+	_build_utility_poles(all_routes)
+	_build_road_signs(major_routes, city)
 	print("Props: %d lamps, %d trees, %d parked cars, %d billboards" % [lamp_count, tree_count, parked_count, billboard_count])
+	print("Street detail: %d signals, %d benches, %d bins, %d hydrants, %d bus stops, %d utility poles, %d road signs" % [signal_count, bench_count, bin_count, hydrant_count, bus_stop_count, pole_count, sign_count])
 
 # ---------------------------------------------------------------- lamps
 
@@ -257,7 +273,7 @@ func _build_parked_cars(routes: Array) -> void:
 
 # ---------------------------------------------------------------- billboards
 
-func _build_billboards(routes: Array) -> void:
+func _build_billboards(routes: Array, city = null) -> void:
 	var panel_mesh := BoxMesh.new()
 	panel_mesh.size = Vector3(3.0, 1.5, 0.14)
 	var pole_mesh := BoxMesh.new()
@@ -311,5 +327,321 @@ func _build_billboards(routes: Array) -> void:
 	var panel_mat := _metal(Color(1, 1, 1), 0.45, 0.0)
 	panel_mat.vertex_color_use_as_albedo = true
 	panel_mat.emission_enabled = false
+	if city != null:
+		var sign_tex: Texture2D = city.get_hd_texture("Sign027A", "Color")
+		if sign_tex != null:
+			panel_mat.albedo_texture = sign_tex
+			panel_mat.vertex_color_use_as_albedo = false
 	_make_mm(pole_mesh, pole_mat, poles, [], "BillboardPoles")
-	_make_mm(panel_mesh, panel_mat, panels, colors, "BillboardPanels")
+	if city != null and panel_mat.albedo_texture != null:
+		_make_mm(panel_mesh, panel_mat, panels, [], "BillboardPanels")
+	else:
+		_make_mm(panel_mesh, panel_mat, panels, colors, "BillboardPanels")
+
+	# Second billboard design (different sign texture) on a separate mesh group.
+	if city != null:
+		var tex2: Texture2D = city.get_hd_texture("Sign028A", "Color")
+		if tex2 != null and panels.size() > 1:
+			var mat2 := _metal(Color(1, 1, 1), 0.45, 0.0)
+			mat2.albedo_texture = tex2
+			var half: Array = panels.slice(0, panels.size() / 2)
+			_make_mm(panel_mesh, mat2, half, [], "BillboardPanels2")
+
+# ---------------------------------------------------------------- traffic lights
+
+func _build_traffic_lights(routes: Array) -> void:
+	var pole_mesh := CylinderMesh.new()
+	pole_mesh.top_radius = 0.07
+	pole_mesh.bottom_radius = 0.1
+	pole_mesh.height = 4.4
+	pole_mesh.radial_segments = 6
+	pole_mesh.rings = 1
+	var head_mesh := BoxMesh.new()
+	head_mesh.size = Vector3(0.34, 1.05, 0.26)
+	var lamp_mesh := SphereMesh.new()
+	lamp_mesh.radius = 0.095
+	lamp_mesh.height = 0.19
+	lamp_mesh.radial_segments = 8
+	lamp_mesh.rings = 4
+
+	var poles: Array = []
+	var heads: Array = []
+	var reds: Array = []
+	var greens: Array = []
+	var darks: Array = []
+	var seen := {}
+	for r in routes:
+		if signal_count >= 700:
+			break
+		var pts: PackedVector2Array = r["pts"]
+		var hw: float = r["hw"]
+		if hw < 3.0 or pts.size() < 2:
+			continue
+		var ends := [0, pts.size() - 1]
+		for ei in ends:
+			var p: Vector2 = pts[ei]
+			var nb: Vector2 = pts[1] if ei == 0 else pts[pts.size() - 2]
+			var d := nb - p
+			if d.length() < 0.5:
+				continue
+			d = d.normalized()
+			var n := Vector2(-d.y, d.x)
+			var sign_side := 1.0 if (ei == 0) else -1.0
+			var q := p + n * sign_side * (hw + 1.0)
+			if absf(q.x) >= MAP_X or absf(q.y) >= MAP_Z:
+				continue
+			var key := Vector2i(int(round(q.x / 9.0)), int(round(q.y / 9.0)))
+			if seen.has(key):
+				continue
+			seen[key] = true
+			var base := Transform3D(Basis.IDENTITY, Vector3(q.x, 0.0, q.y))
+			poles.append(base * Transform3D(Basis.IDENTITY, Vector3(0.0, 2.2, 0.0)))
+			var toward := -n * sign_side
+			var head_xf := base * Transform3D(Basis.IDENTITY, Vector3(toward.x * 0.05, 4.0, toward.y * 0.05))
+			heads.append(head_xf)
+			var green := rng.randf() < 0.62
+			var ys := [4.36, 4.0, 3.64]
+			for li in 3:
+				var lp := Vector3(toward.x * 0.2, ys[li], toward.y * 0.2)
+				var lx := base * Transform3D(Basis.IDENTITY, lp)
+				if li == 0 and not green:
+					reds.append(lx)
+				elif li == 2 and green:
+					greens.append(lx)
+				else:
+					darks.append(lx)
+			signal_count += 1
+	if poles.is_empty():
+		return
+	var pole_mat := _metal(Color(0.16, 0.17, 0.18), 0.45, 0.75)
+	var head_mat := _metal(Color(0.05, 0.05, 0.06), 0.5, 0.3)
+	var dark_mat := _metal(Color(0.12, 0.1, 0.08), 0.4, 0.0)
+	var red_mat := StandardMaterial3D.new()
+	red_mat.albedo_color = Color(0.9, 0.1, 0.08)
+	red_mat.emission_enabled = true
+	red_mat.emission = Color(1.0, 0.12, 0.08)
+	red_mat.emission_energy_multiplier = 2.2
+	var green_mat := StandardMaterial3D.new()
+	green_mat.albedo_color = Color(0.1, 0.85, 0.3)
+	green_mat.emission_enabled = true
+	green_mat.emission = Color(0.1, 1.0, 0.3)
+	green_mat.emission_energy_multiplier = 2.2
+	_make_mm(pole_mesh, pole_mat, poles, [], "TrafficLightPoles")
+	_make_mm(head_mesh, head_mat, heads, [], "TrafficLightHeads")
+	_make_mm(lamp_mesh, red_mat, reds, [], "TrafficLightRed")
+	_make_mm(lamp_mesh, green_mat, greens, [], "TrafficLightGreen")
+	_make_mm(lamp_mesh, dark_mat, darks, [], "TrafficLightDark")
+
+# ---------------------------------------------------------------- benches / bins / hydrants
+
+func _sample_route(routes: Array, kinds: Array, step: float, offset: float, min_hw: float) -> Array:
+	# Returns [{pos: Vector2, dir: Vector2, n: Vector2, base: Transform3D}]
+	var out: Array = []
+	for r in routes:
+		var kind: String = r["kind"]
+		if kinds.size() > 0 and not kinds.has(kind):
+			continue
+		var pts: PackedVector2Array = r["pts"]
+		var hw: float = r["hw"]
+		if hw < min_hw:
+			continue
+		var carry := rng.randf() * step
+		var side := 1.0
+		for i in range(pts.size() - 1):
+			var a := pts[i]
+			var b := pts[i + 1]
+			var d := b - a
+			var seg := d.length()
+			if seg < 1.0:
+				continue
+			d /= seg
+			var n := Vector2(-d.y, d.x)
+			var t := step - carry
+			while t < seg:
+				var p := a + d * t + n * side * (hw + offset)
+				if absf(p.x) < MAP_X and absf(p.y) < MAP_Z and p.length() > 18.0:
+					var toward := -n * side
+					var ang := atan2(-toward.y, toward.x)
+					var base := Transform3D(Basis(Vector3.UP, ang), Vector3(p.x, 0.0, p.y))
+					out.append({"p": p, "d": d, "n": n, "base": base})
+				side = -side
+				t += step
+			carry = seg - (t - step)
+	return out
+
+func _build_benches(routes: Array, city = null) -> void:
+	var seat_mesh := BoxMesh.new()
+	seat_mesh.size = Vector3(1.8, 0.1, 0.5)
+	var back_mesh := BoxMesh.new()
+	back_mesh.size = Vector3(1.8, 0.5, 0.09)
+	var leg_mesh := BoxMesh.new()
+	leg_mesh.size = Vector3(0.1, 0.45, 0.46)
+	var samples := _sample_route(routes, FURN_KINDS, 150.0, 2.4, 3.0)
+	var seats: Array = []
+	var backs: Array = []
+	var legs: Array = []
+	for s in samples:
+		if bench_count >= 900:
+			break
+		var base: Transform3D = s["base"]
+		seats.append(base * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.46, 0.0)))
+		backs.append(base * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.74, -0.22)))
+		legs.append(base * Transform3D(Basis.IDENTITY, Vector3(-0.75, 0.22, 0.0)))
+		legs.append(base * Transform3D(Basis.IDENTITY, Vector3(0.75, 0.22, 0.0)))
+		bench_count += 1
+	if seats.is_empty():
+		return
+	var wood := _metal(Color(1, 1, 1), 0.8, 0.0)
+	if city != null:
+		var wtex: Texture2D = city.get_hd_texture("Wood092", "Color")
+		if wtex != null:
+			wood.albedo_texture = wtex
+		else:
+			wood.albedo_color = Color(0.42, 0.28, 0.16)
+	else:
+		wood.albedo_color = Color(0.42, 0.28, 0.16)
+	var iron := _metal(Color(0.14, 0.15, 0.16), 0.5, 0.7)
+	_make_mm(seat_mesh, wood, seats, [], "BenchSeats")
+	_make_mm(back_mesh, wood, backs, [], "BenchBacks")
+	_make_mm(leg_mesh, iron, legs, [], "BenchLegs")
+
+func _build_bins_and_hydrants(routes: Array) -> void:
+	var bin_mesh := CylinderMesh.new()
+	bin_mesh.top_radius = 0.26
+	bin_mesh.bottom_radius = 0.23
+	bin_mesh.height = 0.85
+	bin_mesh.radial_segments = 10
+	bin_mesh.rings = 1
+	var hyd_mesh := CylinderMesh.new()
+	hyd_mesh.top_radius = 0.11
+	hyd_mesh.bottom_radius = 0.14
+	hyd_mesh.height = 0.7
+	hyd_mesh.radial_segments = 8
+	hyd_mesh.rings = 1
+	var cap_mesh := SphereMesh.new()
+	cap_mesh.radius = 0.14
+	cap_mesh.height = 0.24
+	cap_mesh.radial_segments = 8
+	cap_mesh.rings = 4
+	var bins: Array = []
+	var hyds: Array = []
+	var caps: Array = []
+	for s in _sample_route(routes, FURN_KINDS, 175.0, 1.3, 3.0):
+		if bin_count < 1000:
+			bins.append(s["base"] * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.43, 0.0)))
+			bin_count += 1
+	for s in _sample_route(routes, FURN_KINDS, 260.0, 1.1, 3.0):
+		if hydrant_count < 600:
+			var base: Transform3D = s["base"]
+			hyds.append(base * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.35, 0.0)))
+			caps.append(base * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.75, 0.0)))
+			hydrant_count += 1
+	if not bins.is_empty():
+		var bin_mat := _metal(Color(0.1, 0.3, 0.16), 0.7, 0.3)
+		_make_mm(bin_mesh, bin_mat, bins, [], "TrashBins")
+	if not hyds.is_empty():
+		var hyd_mat := _metal(Color(0.7, 0.1, 0.08), 0.5, 0.4)
+		_make_mm(hyd_mesh, hyd_mat, hyds, [], "Hydrants")
+		_make_mm(cap_mesh, hyd_mat, caps, [], "HydrantCaps")
+
+# ---------------------------------------------------------------- bus stops
+
+func _build_bus_stops(routes: Array, city = null) -> void:
+	var roof_mesh := BoxMesh.new()
+	roof_mesh.size = Vector3(3.8, 0.14, 1.7)
+	var back_mesh := BoxMesh.new()
+	back_mesh.size = Vector3(3.6, 2.1, 0.08)
+	var bench_mesh := BoxMesh.new()
+	bench_mesh.size = Vector3(2.8, 0.08, 0.42)
+	var post_mesh := BoxMesh.new()
+	post_mesh.size = Vector3(0.1, 2.5, 0.1)
+	var roofs: Array = []
+	var backs: Array = []
+	var benches: Array = []
+	var posts: Array = []
+	for s in _sample_route(routes, ["primary", "secondary", "primary_link", "secondary_link"], 850.0, 2.3, 3.5):
+		if bus_stop_count >= 120:
+			break
+		var base: Transform3D = s["base"]
+		roofs.append(base * Transform3D(Basis.IDENTITY, Vector3(0.0, 2.55, 0.0)))
+		backs.append(base * Transform3D(Basis.IDENTITY, Vector3(0.0, 1.3, 0.8)))
+		benches.append(base * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.48, 0.55)))
+		posts.append(base * Transform3D(Basis.IDENTITY, Vector3(-1.8, 1.25, 0.8)))
+		posts.append(base * Transform3D(Basis.IDENTITY, Vector3(1.8, 1.25, 0.8)))
+		bus_stop_count += 1
+	if roofs.is_empty():
+		return
+	var roof_mat := _metal(Color(0.2, 0.3, 0.38), 0.5, 0.5)
+	var glass := _metal(Color(0.1, 0.16, 0.2), 0.1, 0.6)
+	var wood := _metal(Color(1, 1, 1), 0.8, 0.0)
+	if city != null:
+		var wtex: Texture2D = city.get_hd_texture("Wood092", "Color")
+		if wtex != null:
+			wood.albedo_texture = wtex
+		else:
+			wood.albedo_color = Color(0.42, 0.28, 0.16)
+	else:
+		wood.albedo_color = Color(0.42, 0.28, 0.16)
+	_make_mm(roof_mesh, roof_mat, roofs, [], "BusStopRoofs")
+	_make_mm(back_mesh, glass, backs, [], "BusStopBacks")
+	_make_mm(bench_mesh, wood, benches, [], "BusStopBenches")
+	_make_mm(post_mesh, roof_mat, posts, [], "BusStopPosts")
+
+# ---------------------------------------------------------------- utility poles
+
+func _build_utility_poles(routes: Array) -> void:
+	var pole_mesh := CylinderMesh.new()
+	pole_mesh.top_radius = 0.09
+	pole_mesh.bottom_radius = 0.13
+	pole_mesh.height = 8.5
+	pole_mesh.radial_segments = 6
+	pole_mesh.rings = 1
+	var arm_mesh := BoxMesh.new()
+	arm_mesh.size = Vector3(2.0, 0.09, 0.09)
+	var poles: Array = []
+	var arms: Array = []
+	for s in _sample_route(routes, RES_KINDS, 55.0, 1.8, 2.0):
+		if pole_count >= 1600:
+			break
+		var base: Transform3D = s["base"]
+		poles.append(base * Transform3D(Basis.IDENTITY, Vector3(0.0, 4.25, 0.0)))
+		arms.append(base * Transform3D(Basis.IDENTITY, Vector3(0.0, 7.7, 0.0)))
+		pole_count += 1
+	if poles.is_empty():
+		return
+	var wood := _metal(Color(0.24, 0.18, 0.13), 0.9, 0.0)
+	_make_mm(pole_mesh, wood, poles, [], "UtilityPoles")
+	_make_mm(arm_mesh, wood, arms, [], "UtilityPoleArms")
+
+# ---------------------------------------------------------------- road signs
+
+func _build_road_signs(routes: Array, city) -> void:
+	var pole_mesh := CylinderMesh.new()
+	pole_mesh.top_radius = 0.04
+	pole_mesh.bottom_radius = 0.055
+	pole_mesh.height = 2.8
+	pole_mesh.radial_segments = 6
+	pole_mesh.rings = 1
+	var panel_mesh := BoxMesh.new()
+	panel_mesh.size = Vector3(0.72, 0.72, 0.05)
+	var poles: Array = []
+	var panels: Array = []
+	for s in _sample_route(routes, FURN_KINDS, 330.0, 1.5, 3.0):
+		if sign_count >= 500:
+			break
+		var base: Transform3D = s["base"]
+		poles.append(base * Transform3D(Basis.IDENTITY, Vector3(0.0, 1.4, 0.0)))
+		panels.append(base * Transform3D(Basis.IDENTITY, Vector3(0.0, 2.55, 0.0)))
+		sign_count += 1
+	if panels.is_empty():
+		return
+	var pole_mat := _metal(Color(0.5, 0.52, 0.54), 0.4, 0.8)
+	var panel_mat := StandardMaterial3D.new()
+	panel_mat.albedo_color = Color(0.95, 0.95, 0.95)
+	panel_mat.roughness = 0.4
+	if city != null:
+		var tex: Texture2D = city.get_hd_texture("Sign032A", "Color")
+		if tex != null:
+			panel_mat.albedo_texture = tex
+	_make_mm(pole_mesh, pole_mat, poles, [], "RoadSignPoles")
+	_make_mm(panel_mesh, panel_mat, panels, [], "RoadSignPanels")

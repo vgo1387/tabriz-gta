@@ -25,6 +25,7 @@ var brick: StandardMaterial3D
 var brick_red: StandardMaterial3D
 var plaster: StandardMaterial3D
 var stone: StandardMaterial3D
+var rock: StandardMaterial3D
 var turquoise: StandardMaterial3D
 var gold: StandardMaterial3D
 var water: StandardMaterial3D
@@ -32,8 +33,8 @@ var dark: StandardMaterial3D
 var white_face: StandardMaterial3D
 var built: Array[String] = []
 
-func build(anchors: Dictionary) -> void:
-	_make_materials()
+func build(anchors: Dictionary, city = null) -> void:
+	_make_materials(city)
 	# anchors store world XZ Vector2 keyed by landmark key.
 	_build_saat(_site("saat", anchors))
 	_build_arg(_site("arg", anchors))
@@ -65,11 +66,43 @@ func _mat(color: Color, roughness: float, metallic: float = 0.0, emission: Color
 		m.emission_energy_multiplier = energy
 	return m
 
-func _make_materials() -> void:
-	brick = _mat(Color(0.62, 0.36, 0.24), 0.9)
-	brick_red = _mat(Color(0.55, 0.26, 0.18), 0.9)
-	plaster = _mat(Color(0.85, 0.78, 0.64), 0.85)
-	stone = _mat(Color(0.7, 0.66, 0.58), 0.8)
+func _pbr_triplanar(city, set_name: String, tile: float, tint: Color, rough_scale: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = tint
+	m.albedo_texture = city.get_hd_texture(set_name, "Color")
+	var n: Texture2D = city.get_hd_texture(set_name, "NormalGL")
+	if n != null:
+		m.normal_enabled = true
+		m.normal_texture = n
+	var r: Texture2D = city.get_hd_texture(set_name, "Roughness")
+	if r != null:
+		m.roughness_texture = r
+		m.roughness_texture_channel = 0
+	m.roughness = rough_scale
+	var ao: Texture2D = city.get_hd_texture(set_name, "AmbientOcclusion")
+	if ao != null:
+		m.ao_enabled = true
+		m.ao_texture = ao
+		m.ao_texture_channel = 0
+	# Triplanar in object space: tiling stays correct on boxes of any size.
+	m.uv1_triplanar = true
+	m.uv1_scale = Vector3(1.0 / tile, 1.0 / tile, 1.0 / tile)
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return m
+
+func _make_materials(city = null) -> void:
+	if city != null:
+		brick = _pbr_triplanar(city, "Bricks075A", 2.6, Color(1.0, 0.94, 0.88), 1.0)
+		brick_red = _pbr_triplanar(city, "Bricks003", 2.4, Color(0.95, 0.9, 0.86), 1.0)
+		plaster = _pbr_triplanar(city, "Plaster001", 3.2, Color(0.97, 0.92, 0.82), 1.0)
+		stone = _pbr_triplanar(city, "Travertine009", 2.0, Color(0.92, 0.9, 0.84), 0.9)
+		rock = _pbr_triplanar(city, "Rock030", 2.2, Color(0.8, 0.78, 0.74), 0.95)
+	else:
+		brick = _mat(Color(0.62, 0.36, 0.24), 0.9)
+		brick_red = _mat(Color(0.55, 0.26, 0.18), 0.9)
+		plaster = _mat(Color(0.85, 0.78, 0.64), 0.85)
+		stone = _mat(Color(0.7, 0.66, 0.58), 0.8)
+		rock = _mat(Color(0.55, 0.53, 0.5), 0.9)
 	turquoise = _mat(Color(0.1, 0.42, 0.55), 0.35, 0.2)
 	gold = _mat(Color(0.85, 0.65, 0.2), 0.25, 0.9)
 	water = _mat(Color(0.05, 0.16, 0.24), 0.05, 0.3)
@@ -172,6 +205,8 @@ func _build_arg(pos: Vector2) -> void:
 	_box(g, Vector3(3.0, 22.0, 6.0), brick_red, Vector3(-14.0, 11.0, 2.0))
 	_box(g, Vector3(3.0, 22.0, 6.0), brick_red, Vector3(14.0, 11.0, 2.0))
 	_box(g, Vector3(62.0, 1.2, 6.0), brick_red, Vector3(0.0, 22.4, 0.0))
+	# Stone plinth at the base of the wall.
+	_box(g, Vector3(64.0, 1.1, 8.0), rock, Vector3(0.0, 0.55, 0.0))
 
 func _build_blue_mosque(pos: Vector2) -> void:
 	var g := _group(pos, "Blue Mosque", "BlueMosque", 34.0)
@@ -208,7 +243,7 @@ func _build_bazaar(pos: Vector2) -> void:
 
 func _build_maqbarat(pos: Vector2) -> void:
 	var g := _group(pos, "Maqbaratoshoara", "Maqbaratoshoara", 21.0)
-	_box(g, Vector3(42.0, 2.0, 18.0), stone, Vector3(0.0, 1.0, 0.0))
+	_box(g, Vector3(42.0, 2.0, 18.0), rock, Vector3(0.0, 1.0, 0.0))
 	for i in 5:
 		var x := -16.0 + i * 8.0
 		_box(g, Vector3(4.6, 11.0, 4.6), brick, Vector3(x, 7.5, 0.0))

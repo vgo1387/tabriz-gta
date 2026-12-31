@@ -3,14 +3,31 @@ extends VehicleBody3D
 # A drivable car with real wheel grip, built in code.
 # The visible meshes live in a separate "visual" node (sibling of the body) so the
 # headless dummy renderer does not complain about children of a VehicleBody3D.
+# Engine sound is generated at runtime with AudioStreamGenerator (no audio files).
 
 const MAX_ENGINE_FORCE := 420.0
 const MAX_BRAKE := 12.0
 const MAX_STEER := 0.52
+const WHEEL_RADIUS := 0.34
+const GEAR_RATIOS := [3.40, 2.20, 1.55, 1.15, 0.90]
+const FINAL_DRIVE := 3.90
+const IDLE_RPM := 850.0
+const REDLINE_RPM := 6500.0
+const SHIFT_UP_RPM := 5800.0
+const SHIFT_DOWN_RPM := 1900.0
+const AUDIO_MIX_RATE := 22050.0
+const MAX_FORWARD_SPEED := 62.0
 
 var wheels: Array[VehicleWheel3D] = []
 var visual: Node3D
 var steer := 0.0
+var gear := 0
+var rpm := IDLE_RPM
+var engine_player: AudioStreamPlayer
+var _playback: AudioStreamGeneratorPlayback
+var _phase := 0.0
+var _throttle := 0.0
+var _noise := 0.3482
 
 func _ready() -> void:
 	mass = 1250.0
@@ -62,7 +79,7 @@ func _ready() -> void:
 	for i in spots.size():
 		var w := VehicleWheel3D.new()
 		w.position = spots[i]
-		w.wheel_radius = 0.34
+		w.wheel_radius = WHEEL_RADIUS
 		w.wheel_rest_length = 0.22
 		w.suspension_travel = 0.22
 		w.suspension_stiffness = 32.0
@@ -94,9 +111,31 @@ func _ready() -> void:
 	center_of_mass = Vector3(0.0, -0.25, 0.0)
 	angular_damp = 0.35
 
+	# procedural engine sound
+	var gen := AudioStreamGenerator.new()
+	gen.mix_rate = AUDIO_MIX_RATE
+	gen.buffer_length = 0.12
+	engine_player = AudioStreamPlayer.new()
+	engine_player.name = "EngineAudio"
+	engine_player.stream = gen
+	engine_player.volume_db = -6.0
+	add_child(engine_player)
+	engine_player.play()
+	_playback = engine_player.get_stream_playback() as AudioStreamGeneratorPlayback
+
+func get_speed_kmh() -> int:
+	return int(round(linear_velocity.length() * 3.6))
+
+func _exit_tree() -> void:
+	# Release the generator playback and stop the player so headless runs exit clean.
+	if engine_player != null:
+		engine_player.stop()
+	_playback = null
+
 func _process(_delta: float) -> void:
 	if visual != null and is_instance_valid(visual):
 		visual.global_transform = global_transform
+	_fill_audio()
 
 func _physics_process(delta: float) -> void:
 	var throttle := 0.0
@@ -112,6 +151,7 @@ func _physics_process(delta: float) -> void:
 		steer_in -= 1.0
 	if Input.is_key_pressed(KEY_SPACE):
 		brake = MAX_BRAKE
+	_throttle = throttle
 
 	var speed := linear_velocity.length()
 	var target_steer := steer_in * MAX_STEER * clampf(1.0 - speed / 60.0, 0.35, 1.0)
@@ -119,8 +159,56 @@ func _physics_process(delta: float) -> void:
 	for i in wheels.size():
 		wheels[i].steering = steer
 
-	var force := throttle * MAX_ENGINE_FORCE
+	# Engine force fades out near top speed so the car does not run away.
+	var force_scale := clampf(1.0 - speed / MAX_FORWARD_SPEED, 0.0, 1.0)
+	var force := throttle * MAX_ENGINE_FORCE * (force_scale if throttle > 0.0 else 0.6)
+	# When rolling forward and pressing back, brake first; reverse after stopping.
+	if throttle < 0.0 and linear_velocity.dot(-global_transform.basis.z) > 0.0:
+		force = 0.0
+		brake = maxf(brake, 4.0)
 	for w in wheels:
 		if w.use_as_traction:
 			w.engine_force = force
 		w.brake = brake
+
+	# Gear and RPM simulation: RPM follows wheel speed through the gear ratio.
+	var wheel_rpm := speed / (TAU * WHEEL_RADIUS) * 60.0
+	var target_rpm: float = wheel_rpm * float(GEAR_RATIOS[gear]) * FINAL_DRIVE
+	if target_rpm > SHIFT_UP_RPM and gear < GEAR_RATIOS.size() - 1:
+		gear += 1
+	elif target_rpm < SHIFT_DOWN_RPM and gear > 0:
+		gear -= 1
+	target_rpm = wheel_rpm * float(GEAR_RATIOS[gear]) * FINAL_DRIVE
+	# Idle and free revving when the car is slow or stopped.
+	var rev_rpm := IDLE_RPM + absf(throttle) * 2400.0
+	if throttle < 0.0 and speed < 1.0:
+		rev_rpm = IDLE_RPM + 1400.0
+	target_rpm = clampf(maxf(target_rpm, rev_rpm), IDLE_RPM, REDLINE_RPM)
+	rpm = lerpf(rpm, target_rpm, clampf(delta * 7.0, 0.0, 1.0))
+
+func _fill_audio() -> void:
+	if _playback == null:
+		return
+	var frames := _playback.get_frames_available()
+	if frames <= 0:
+		return
+	var rpm_n := clampf(rpm / REDLINE_RPM, 0.0, 1.0)
+	var load := clampf(absf(_throttle), 0.0, 1.0)
+	# Four cylinder four stroke: two firings per engine turn.
+	var fire_hz := rpm / 60.0 * 2.0
+	var step := TAU * fire_hz / AUDIO_MIX_RATE
+	var vol := 0.22 * (0.35 + 0.45 * load + 0.35 * rpm_n)
+	var buf := PackedVector2Array()
+	buf.resize(frames)
+	for i in frames:
+		_phase += step
+		if _phase > TAU:
+			_phase -= TAU
+		# Slightly detuned harmonics + sub tone give a rough engine note.
+		var s := sin(_phase) * 0.55 + sin(_phase * 2.0 + 0.4) * 0.28 + sin(_phase * 3.0) * 0.14 + sin(_phase * 0.5) * 0.20
+		# Deterministic noise for intake/exhaust rasp, louder under throttle.
+		_noise = fposmod(_noise * 16807.0, 1.0)
+		s += (_noise - 0.5) * (0.10 + 0.22 * load)
+		s *= vol
+		buf[i] = Vector2(s, s)
+	_playback.push_buffer(buf)
