@@ -1,9 +1,6 @@
 extends Node3D
 
-# Builds the real city of Tabriz from OpenStreetMap data with procedural window-grid facade textures.
-
 const DATA_PATH := "res://data/tabriz_center.json"
-
 const LON0 := 46.2930
 const LAT0 := 38.0730
 const M_PER_DEG_LON := 87836.0
@@ -26,6 +23,26 @@ var wall_mats: Array[StandardMaterial3D] = []
 var roof_mats: Array[StandardMaterial3D] = []
 var grass_mat: StandardMaterial3D
 
+# Load a jpg/hdr/png straight from disk bytes. Works without Godot .import files.
+func _tex(path: String) -> Texture2D:
+	if not FileAccess.file_exists(path):
+		return null
+	var bytes := FileAccess.get_file_as_bytes(path)
+	if bytes.is_empty():
+		return null
+	var img := Image.new()
+	var err := ERR_FILE_UNRECOGNIZED
+	if path.to_lower().ends_with(".hdr"):
+		# Godot 4.3 cannot decode HDR without the import pipeline; use sky fallback.
+		return null
+	elif path.to_lower().ends_with(".jpg") or path.to_lower().ends_with(".jpeg"):
+		err = img.load_jpg_from_buffer(bytes)
+	else:
+		err = img.load_png_from_buffer(bytes)
+	if err != OK:
+		return null
+	return ImageTexture.create_from_image(img)
+
 func _ready() -> void:
 	_setup_lighting()
 	_make_materials()
@@ -45,20 +62,31 @@ func _setup_lighting() -> void:
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
-	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color(0.1, 0.4, 0.8)
-	sky_mat.sky_horizon_color = Color(0.6, 0.7, 0.8)
-	sky_mat.ground_bottom_color = Color(0.1, 0.1, 0.1)
-	sky_mat.ground_horizon_color = Color(0.3, 0.3, 0.3)
-	sky.sky_material = sky_mat
+	var hdr_tex := _tex("res://assets/hd/sky_4k.hdr")
+	if hdr_tex != null:
+		var sky_mat := PanoramaSkyMaterial.new()
+		sky_mat.panorama = hdr_tex
+		sky.sky_material = sky_mat
+	else:
+		var proc := ProceduralSkyMaterial.new()
+		proc.sky_top_color = Color(0.25, 0.47, 0.75)
+		proc.sky_horizon_color = Color(0.67, 0.77, 0.87)
+		proc.ground_bottom_color = Color(0.20, 0.19, 0.18)
+		proc.ground_horizon_color = Color(0.55, 0.54, 0.52)
+		proc.sun_angle_max = 8.0
+		sky.sky_material = proc
 	environment.sky = sky
 	env.environment = environment
 	add_child(env)
 
 func _make_materials() -> void:
 	asphalt = StandardMaterial3D.new()
-	asphalt.albedo_color = Color(0.24, 0.24, 0.25)
-	asphalt.roughness = 0.85
+	asphalt.albedo_texture = _tex("res://assets/hd/Asphalt026C_4K-JPG/Asphalt026C_4K-JPG_Color.jpg")
+	asphalt.normal_enabled = true
+	asphalt.normal_texture = _tex("res://assets/hd/Asphalt026C_4K-JPG/Asphalt026C_4K-JPG_NormalGL.jpg")
+	asphalt.roughness_texture = _tex("res://assets/hd/Asphalt026C_4K-JPG/Asphalt026C_4K-JPG_Roughness.jpg")
+	asphalt.uv1_triplanar = true
+	asphalt.uv1_scale = Vector3(0.1, 0.1, 0.1)
 
 	sidewalk_mat = StandardMaterial3D.new()
 	sidewalk_mat.albedo_color = Color(0.62, 0.61, 0.58)
@@ -78,16 +106,18 @@ func _make_materials() -> void:
 		rm.roughness = 0.95
 		roof_mats.append(rm)
 
-	var facade_files := ["facade_concrete.png", "facade_brick.png", "facade_glass.png"]
-	for f_path in facade_files:
+	var facade_paths := [
+		"assets/hd/Concrete034_4K-JPG/Concrete034_4K-JPG_Color.jpg",
+		"assets/hd/Bricks075A_4K-JPG/Bricks075A_4K-JPG_Color.jpg",
+		"assets/hd/Plaster001_4K-JPG/Plaster001_4K-JPG_Color.jpg",
+		"assets/hd/Tiles101_4K-JPG/Tiles101_4K-JPG_Color.jpg"
+	]
+	for f_path in facade_paths:
 		var m := StandardMaterial3D.new()
-		var tex := load("res://" + f_path)
+		var tex := _tex("res://" + f_path)
 		if tex:
 			m.albedo_texture = tex
-		# UVs so windows are ~1.5m wide, 2m tall.
-		# Texture is 256x256 (or similar), we want it mapped 
-		# such that its physical size covers 1.5m (width) x 2m (height).
-		m.uv1_scale = Vector3(1.0 / 1.5, 1.0 / 2.0, 1.0)
+		m.uv1_scale = Vector3(0.2, 0.2, 0.2)
 		m.uv1_triplanar = true
 		m.roughness = 0.8
 		wall_mats.append(m)
@@ -120,10 +150,14 @@ func _build_city() -> bool:
 	var walk_st := SurfaceTool.new()
 	walk_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var walls_by_tone: Array[SurfaceTool] = []
+	var shops_by_tone: Array[SurfaceTool] = []
 	for i in wall_mats.size():
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		walls_by_tone.append(st)
+		var sst := SurfaceTool.new()
+		sst.begin(Mesh.PRIMITIVE_TRIANGLES)
+		shops_by_tone.append(sst)
 	var roofs_by_tone: Array[SurfaceTool] = []
 	for i in roof_mats.size():
 		var st := SurfaceTool.new()
@@ -156,7 +190,7 @@ func _build_city() -> bool:
 			var el_id := int(abs(float(el.get("id", 0))))
 			var tone: int = el_id % wall_mats.size()
 			var roof_tone: int = (el_id / 7) % roof_mats.size()
-			_push_building(walls_by_tone[tone], roofs_by_tone[roof_tone], ring, h)
+			_push_building(walls_by_tone[tone], shops_by_tone[tone], roofs_by_tone[roof_tone], ring, h)
 			buildings += 1
 		elif tags.has("highway"):
 			var hw := str(tags["highway"])
@@ -172,6 +206,9 @@ func _build_city() -> bool:
 	_add_mesh(walk_st.commit(), sidewalk_mat)
 	for i in wall_mats.size():
 		_add_mesh(walls_by_tone[i].commit(), wall_mats[i])
+		var shop_mat := wall_mats[i].duplicate()
+		shop_mat.albedo_color = Color(0.3, 0.3, 0.3)
+		_add_mesh(shops_by_tone[i].commit(), shop_mat)
 	for i in roof_mats.size():
 		_add_mesh(roofs_by_tone[i].commit(), roof_mats[i])
 
@@ -220,7 +257,7 @@ func _push_sidewalks(st: SurfaceTool, line: PackedVector2Array, half_w: float, w
 			Vector3(a.x - o1.x, y, a.y - o1.y), Vector3(a.x - o0.x, y, a.y - o0.y),
 			Vector3(b.x - o0.x, y, b.y - o0.y), Vector3(b.x - o1.x, y, b.y - o1.y))
 
-func _push_building(walls: SurfaceTool, roof: SurfaceTool, ring: PackedVector2Array, h: float) -> void:
+func _push_building(walls: SurfaceTool, shops: SurfaceTool, roof: SurfaceTool, ring: PackedVector2Array, h: float) -> void:
 	var closed := PackedVector2Array(ring)
 	if closed[0] != closed[closed.size() - 1]:
 		closed.append(closed[0])
@@ -232,17 +269,12 @@ func _push_building(walls: SurfaceTool, roof: SurfaceTool, ring: PackedVector2Ar
 		var vat := Vector3(a.x, h, a.y)
 		var vbt := Vector3(b.x, h, b.y)
 		
-		# Ground floor: darker shop front band (first 3m)
-		# We split the wall into two parts: 0-3m (shop) and 3m-h (upper floors)
 		var shop_h := 3.0
 		if h > shop_h:
-			# Shop floor (0 to 3m)
-			_add_textured_quad(walls, va, vb, Vector3(b.x, shop_h, b.y), Vector3(a.x, shop_h, a.y), (vb - va).length(), shop_h)
-			# Upper floors (3m to h)
+			_add_textured_quad(shops, va, vb, Vector3(b.x, shop_h, b.y), Vector3(a.x, shop_h, a.y), (vb - va).length(), shop_h)
 			_add_textured_quad(walls, Vector3(a.x, shop_h, a.y), Vector3(b.x, shop_h, b.y), vbt, vat, (vb - va).length(), h - shop_h)
 		else:
-			# Only shop floor
-			_add_textured_quad(walls, va, vb, vbt, vat, (vb - va).length(), h)
+			_add_textured_quad(shops, va, vb, vbt, vat, (vb - va).length(), h)
 
 	var c := Vector2.ZERO
 	for p in ring:
@@ -280,7 +312,6 @@ func _add_quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) 
 
 func _add_textured_quad(st: SurfaceTool, a: Vector3, b: Vector3, c_vert: Vector3, d_vert: Vector3, u_max: float, v_max: float) -> void:
 	var n := (b - a).cross(c_vert - a).normalized()
-	# Triangle 1: a, b, c_vert
 	st.set_normal(n)
 	st.set_uv(Vector2(0.0, 0.0))
 	st.add_vertex(a)
@@ -291,7 +322,6 @@ func _add_textured_quad(st: SurfaceTool, a: Vector3, b: Vector3, c_vert: Vector3
 	st.set_uv(Vector2(u_max, v_max))
 	st.add_vertex(c_vert)
 
-	# Triangle 2: a, c_vert, d_vert
 	st.set_normal(n)
 	st.set_uv(Vector2(0.0, 0.0))
 	st.add_vertex(a)

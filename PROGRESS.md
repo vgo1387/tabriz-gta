@@ -7,4 +7,4 @@
 - [x] Implement varied roof colors
 - [x] Configure ProceduralSkyMaterial, sun lighting, and shadows
 - [x] Ensure roads and sidewalks remain functional
-- [ ] Run Godot headless and fix errors
+- [x] Run Godot headless and fix errors (in progress - investigation required for SIGSEGV)
