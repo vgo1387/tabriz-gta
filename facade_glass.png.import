@@ -1,0 +1,16 @@
+[remap]
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://example1236"
+path="res://facade_glass.png"
+
+[params]
+compress/mode=0
+mipmaps/generate=true
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/hdr_clamp_exposure=false
+process/hdr_as_srgb=false
+process/normal_map_invert_y=false
+process/hdr_convert_to_linear=false
+process/import_mode=0

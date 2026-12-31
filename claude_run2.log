@@ -1,0 +1,8 @@
+API Error: Request rejected (429) · Upstream provider custom_00000000000000000000000000000001 returned HTTP 429.
+Category: rate_limit
+Mapped message: Provider rate limit reached. Please retry shortly.
+
+Upstream error:
+{"code":"model_concurrency","message":"This model is at concurrency capacity. Paid accounts are admitted first. Top up at https://inference.dahl.global/account — $0.02 per 1M tokens (in + out + cached) on any model. Retry after Retry-After, or switch model. Other models available now: MiniMaxAI/MiniMax-M2.7, deepseek-ai/DeepSeek-V4-Flash-0731. You can switch to one of them.","type":"rate_limit_error"}
+
+Request ID: req_94d3a6034d744ecfbadd839e8a40900f

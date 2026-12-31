@@ -1,0 +1,67 @@
+[0m
+> build · deepseek-ai/DeepSeek-V4-Flash-0731
+[93m[1m! [0mretrying (attempt 2): This model is at concurrency capacity. Paid accounts are admitted first. Top up at https://inference.dahl.global/account — $0.02 per 1M tokens (in + out + cached) on any model. Retry after Retry-After, or switch model. Other models available now: MiniMaxAI/MiniMax-M2.7, zai-org/GLM-5.3-Flash. You can switch to one of them.
+[0m→ [0mRead BRIEF.md 
+[0m→ [0mRead project.godot 
+[0m→ [0mRead scripts/main.gd 
+> build · deepseek-ai/DeepSeek-V4-Flash-0731
+[93m[1m! [0mretrying (attempt 2): This model is at concurrency capacity. Paid accounts are admitted first. Top up at https://inference.dahl.global/account — $0.02 per 1M tokens (in + out + cached) on any model. Retry after Retry-After, or switch model. Other models available now: MiniMaxAI/MiniMax-M2.7, zai-org/GLM-5.3-Flash. You can switch to one of them.
+[93m[1m! [0mretrying (attempt 3): This model is at concurrency capacity. Paid accounts are admitted first. Top up at https://inference.dahl.global/account — $0.02 per 1M tokens (in + out + cached) on any model. Retry after Retry-After, or switch model. Other models available now: MiniMaxAI/MiniMax-M2.7, zai-org/GLM-5.3-Flash. You can switch to one of them.
+[93m[1m! [0mretrying (attempt 4): This model is at concurrency capacity. Paid accounts are admitted first. Top up at https://inference.dahl.global/account — $0.02 per 1M tokens (in + out + cached) on any model. Retry after Retry-After, or switch model. Other models available now: MiniMaxAI/MiniMax-M2.7, zai-org/GLM-5.3-Flash. You can switch to one of them.
+[0m$ [0mls -la ~/tools/Godot_v4.3-stable_linux.x86_64 2>/dev/null || ls -la /mnt/archil/buffy/work/tools 2>/dev/null || echo "godot not found at those paths"
+-rwxr-xr-x 1 root root 111880592 Aug 15  2024 /mnt/archil/buffy/home/tools/Godot_v4.3-stable_linux.x86_64
+[0m$ [0mfind /mnt/archil/buffy/work/tabriz_gta -type f | sort; echo "---DIRS---"; find /mnt/archil/buffy/work/tabriz_gta -type d | sort
+/mnt/archil/buffy/work/tabriz_gta/BRIEF.md
+/mnt/archil/buffy/work/tabriz_gta/TASK_OC.md
+/mnt/archil/buffy/work/tabriz_gta/claude_run1.log
+/mnt/archil/buffy/work/tabriz_gta/claude_run2.log
+/mnt/archil/buffy/work/tabriz_gta/claude_run3.log
+/mnt/archil/buffy/work/tabriz_gta/claude_run4.log
+/mnt/archil/buffy/work/tabriz_gta/claude_run5.log
+/mnt/archil/buffy/work/tabriz_gta/fcc_test.log
+/mnt/archil/buffy/work/tabriz_gta/fcc_test2.log
+/mnt/archil/buffy/work/tabriz_gta/fcc_test3.log
+/mnt/archil/buffy/work/tabriz_gta/fcc_test4.log
+/mnt/archil/buffy/work/tabriz_gta/oc_run1.log
+/mnt/archil/buffy/work/tabriz_gta/oc_step1.log
+/mnt/archil/buffy/work/tabriz_gta/project.godot
+/mnt/archil/buffy/work/tabriz_gta/scripts/main.gd
+---DIRS---
+/mnt/archil/buffy/work/tabriz_gta
+/mnt/archil/buffy/work/tabriz_gta/scenes
+/mnt/archil/buffy/work/tabriz_gta/scripts
+/mnt/archil/buffy/work/tabriz_gta/test
+> build · deepseek-ai/DeepSeek-V4-Flash-0731
+[93m[1m! [0mretrying (attempt 2): This model is at concurrency capacity. Paid accounts are admitted first. Top up at https://inference.dahl.global/account — $0.02 per 1M tokens (in + out + cached) on any model. Retry after Retry-After, or switch model. Other models available now: MiniMaxAI/MiniMax-M2.7, zai-org/GLM-5.3-Flash. You can switch to one of them.
+[93m[1m! [0mretrying (attempt 3): This model is at concurrency capacity. Paid accounts are admitted first. Top up at https://inference.dahl.global/account — $0.02 per 1M tokens (in + out + cached) on any model. Retry after Retry-After, or switch model. Other models available now: MiniMaxAI/MiniMax-M2.7, zai-org/GLM-5.3-Flash. You can switch to one of them.
+[93m[1m! [0mretrying (attempt 4): This model is at concurrency capacity. Paid accounts are admitted first. Top up at https://inference.dahl.global/account — $0.02 per 1M tokens (in + out + cached) on any model. Retry after Retry-After, or switch model. Other models available now: MiniMaxAI/MiniMax-M2.7, zai-org/GLM-5.3-Flash. You can switch to one of them.
+[0m→ [0mRead oc_run1.log 
+[0m→ [0mRead TASK_OC.md 
+[0m→ [0mRead fcc_test2.log 
+> build · deepseek-ai/DeepSeek-V4-Flash-0731
+[93m[1m! [0mretrying (attempt 2): This model is at concurrency capacity. Paid accounts are admitted first. Top up at https://inference.dahl.global/account — $0.02 per 1M tokens (in + out + cached) on any model. Retry after Retry-After, or switch model. Other models available now: MiniMaxAI/MiniMax-M2.7, zai-org/GLM-5.3-Flash. You can switch to one of them.
+[93m[1m! [0mretrying (attempt 3): This model is at concurrency capacity. Paid accounts are admitted first. Top up at https://inference.dahl.global/account — $0.02 per 1M tokens (in + out + cached) on any model. Retry after Retry-After, or switch model. Other models available now: MiniMaxAI/MiniMax-M2.7, zai-org/GLM-5.3-Flash. You can switch to one of them.
+[93m[1m! [0mretrying (attempt 4): This model is at concurrency capacity. Paid accounts are admitted first. Top up at https://inference.dahl.global/account — $0.02 per 1M tokens (in + out + cached) on any model. Retry after Retry-After, or switch model. Other models available now: MiniMaxAI/MiniMax-M2.7, zai-org/GLM-5.3-Flash. You can switch to one of them.
+[93m[1m! [0mretrying (attempt 5): This model is at concurrency capacity. Paid accounts are admitted first. Top up at https://inference.dahl.global/account — $0.02 per 1M tokens (in + out + cached) on any model. Retry after Retry-After, or switch model. Other models available now: MiniMaxAI/MiniMax-M2.7, zai-org/GLM-5.3-Flash. You can switch to one of them.
+[93m[1m! [0mretrying (attempt 6): This model is at concurrency capacity. Paid accounts are admitted first. Top up at https://inference.dahl.global/account — $0.02 per 1M tokens (in + out + cached) on any model. Retry after Retry-After, or switch model. Other models available now: MiniMaxAI/MiniMax-M2.7, zai-org/GLM-5.3-Flash. You can switch to one of them.
+[0m→ [0mRead oc_step1.log 
+[0m$ [0mls -la /mnt/archil/buffy/work/tabriz_gta/scenes /mnt/archil/buffy/work/tabriz_gta/test; echo "---claude_run1---"; cat /mnt/archil/buffy/work/tabriz_gta/claude_run1.log
+/mnt/archil/buffy/work/tabriz_gta/scenes:
+total 1
+drwxr-xr-x 2 root root 4096 Dec 31 09:50 .
+drwxr-xr-x 2 root root 4096 Dec 31 09:56 ..
+
+/mnt/archil/buffy/work/tabriz_gta/test:
+total 1
+drwxr-xr-x 2 root root 4096 Dec 31 09:50 .
+drwxr-xr-x 2 root root 4096 Dec 31 09:56 ..
+---claude_run1---
+--dangerously-skip-permissions cannot be used with root/sudo privileges for security reasons
+> build · deepseek-ai/DeepSeek-V4-Flash-0731
+[93m[1m! [0mretrying (attempt 2): This model is at concurrency capacity. Paid accounts are admitted first. Top up at https://inference.dahl.global/account — $0.02 per 1M tokens (in + out + cached) on any model. Retry after Retry-After, or switch model. Other models available now: MiniMaxAI/MiniMax-M2.7, zai-org/GLM-5.3-Flash. You can switch to one of them.
+[93m[1m! [0mretrying (attempt 3): This model is at concurrency capacity. Paid accounts are admitted first. Top up at https://inference.dahl.global/account — $0.02 per 1M tokens (in + out + cached) on any model. Retry after Retry-After, or switch model. Other models available now: MiniMaxAI/MiniMax-M2.7, zai-org/GLM-5.3-Flash. You can switch to one of them.
+[93m[1m! [0mretrying (attempt 4): This model is at concurrency capacity. Paid accounts are admitted first. Top up at https://inference.dahl.global/account — $0.02 per 1M tokens (in + out + cached) on any model. Retry after Retry-After, or switch model. Other models available now: MiniMaxAI/MiniMax-M2.7, zai-org/GLM-5.3-Flash. You can switch to one of them.
+[93m[1m! [0mretrying (attempt 5): This model is at concurrency capacity. Paid accounts are admitted first. Top up at https://inference.dahl.global/account — $0.02 per 1M tokens (in + out + cached) on any model. Retry after Retry-After, or switch model. Other models available now: MiniMaxAI/MiniMax-M2.7, zai-org/GLM-5.3-Flash. You can switch to one of them.
+[93m[1m! [0mretrying (attempt 6): This model is at concurrency capacity. Paid accounts are admitted first. Top up at https://inference.dahl.global/account — $0.02 per 1M tokens (in + out + cached) on any model. Retry after Retry-After, or switch model. Other models available now: MiniMaxAI/MiniMax-M2.7, zai-org/GLM-5.3-Flash. You can switch to one of them.
+[93m[1m! [0mretrying (attempt 7): This model is at concurrency capacity. Paid accounts are admitted first. Top up at https://inference.dahl.global/account — $0.02 per 1M tokens (in + out + cached) on any model. Retry after Retry-After, or switch model. Other models available now: MiniMaxAI/MiniMax-M2.7, zai-org/GLM-5.3-Flash. You can switch to one of them.
+[93m[1m! [0mretrying (attempt 8): This model is at concurrency capacity. Paid accounts are admitted first. Top up at https://inference.dahl.global/account — $0.02 per 1M tokens (in + out + cached) on any model. Retry after Retry-After, or switch model. Other models available now: MiniMaxAI/MiniMax-M2.7, zai-org/GLM-5.3-Flash. You can switch to one of them.

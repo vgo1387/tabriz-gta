@@ -1,0 +1,3 @@
+API Error: 400 Signed Gemini content was edited after generation
+
+If other sessions work and this one keeps failing, start a new session.
