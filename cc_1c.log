@@ -1,8 +1,0 @@
-API Error: Request rejected (429) · Upstream provider GEMINI returned HTTP 429.
-Category: rate_limit
-Mapped message: Provider rate limit reached. Please retry shortly.
-
-Upstream error:
-{"error":{"code":429,"message":"Resource has been exhausted (e.g. check quota).","status":"RESOURCE_EXHAUSTED"}}
-
-Request ID: req_712dfbf009584d139453c4ddce2421c9
