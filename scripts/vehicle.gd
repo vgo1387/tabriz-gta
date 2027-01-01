@@ -5,10 +5,11 @@ extends VehicleBody3D
 # headless dummy renderer does not complain about children of a VehicleBody3D.
 # Engine sound is generated at runtime with AudioStreamGenerator (no audio files).
 
+const CarModel := preload("res://scripts/car_model.gd")
 const MAX_ENGINE_FORCE := 420.0
 const MAX_BRAKE := 12.0
 const MAX_STEER := 0.52
-const WHEEL_RADIUS := 0.34
+const WHEEL_RADIUS := 0.355
 const GEAR_RATIOS := [3.40, 2.20, 1.55, 1.15, 0.90]
 const FINAL_DRIVE := 3.90
 const IDLE_RPM := 850.0
@@ -28,6 +29,14 @@ var _playback: AudioStreamGeneratorPlayback
 var _phase := 0.0
 var _throttle := 0.0
 var _noise := 0.3482
+var use_glb := CarModel.USE_GLB
+var _model_root: Node3D
+var _wheel_nodes: Array = []
+var _wheel_bases: Array = []
+var _wheel_positions: Array = []
+var _wheel_spin := 0.0
+var _brake_input := 0.0
+var skid := 0.0
 
 func _ready() -> void:
 	mass = 1250.0
@@ -42,40 +51,13 @@ func _ready() -> void:
 	# Visual node (added to the scene by main.gd next to the car).
 	visual = Node3D.new()
 	visual.name = "CarVisual"
-
-	# body mesh, low and wide, so it reads as a car
-	var body := MeshInstance3D.new()
-	var body_mesh := BoxMesh.new()
-	body_mesh.size = Vector3(1.84, 0.72, 4.2)
-	body.mesh = body_mesh
-	var body_mat := StandardMaterial3D.new()
-	body_mat.albedo_color = Color(0.72, 0.12, 0.10)
-	body_mat.metallic = 0.45
-	body_mat.roughness = 0.28
-	body_mesh.material = body_mat
-	body.position.y = 0.35
-	visual.add_child(body)
-
-	var cabin := MeshInstance3D.new()
-	var cabin_mesh := BoxMesh.new()
-	cabin_mesh.size = Vector3(1.62, 0.62, 2.1)
-	cabin.mesh = cabin_mesh
-	var glass := StandardMaterial3D.new()
-	glass.albedo_color = Color(0.10, 0.13, 0.16)
-	glass.metallic = 0.6
-	glass.roughness = 0.08
-	cabin_mesh.material = glass
-	cabin.position = Vector3(0.0, 0.92, -0.20)
-	visual.add_child(cabin)
+	_build_visual(CarModel.USE_GLB)
 
 	# wheels: front left/right steer, rear drive
 	var spots := [
-		Vector3(-0.82, -0.28, -1.38), Vector3(0.82, -0.28, -1.38),
-		Vector3(-0.82, -0.28, 1.34), Vector3(0.82, -0.28, 1.34),
+		Vector3(-0.83, -0.28, -1.46), Vector3(0.83, -0.28, -1.46),
+		Vector3(-0.83, -0.28, 1.46), Vector3(0.83, -0.28, 1.46),
 	]
-	var tyre_mat := StandardMaterial3D.new()
-	tyre_mat.albedo_color = Color(0.05, 0.05, 0.055)
-	tyre_mat.roughness = 0.9
 	for i in spots.size():
 		var w := VehicleWheel3D.new()
 		w.position = spots[i]
@@ -94,19 +76,6 @@ func _ready() -> void:
 		add_child(w)
 		wheels.append(w)
 
-		var wheel_mesh := MeshInstance3D.new()
-		var cyl := CylinderMesh.new()
-		cyl.top_radius = 0.34
-		cyl.bottom_radius = 0.34
-		cyl.height = 0.24
-		cyl.radial_segments = 14
-		cyl.rings = 1
-		cyl.material = tyre_mat
-		wheel_mesh.mesh = cyl
-		wheel_mesh.position = Vector3(spots[i].x, -0.06, spots[i].z)
-		wheel_mesh.rotation_degrees = Vector3(0.0, 0.0, 90.0)
-		visual.add_child(wheel_mesh)
-
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	center_of_mass = Vector3(0.0, -0.25, 0.0)
 	angular_damp = 0.35
@@ -123,6 +92,71 @@ func _ready() -> void:
 	engine_player.play()
 	_playback = engine_player.get_stream_playback() as AudioStreamGeneratorPlayback
 
+func _build_visual(glb: bool) -> void:
+	for c in visual.get_children():
+		c.free()
+	_model_root = null
+	_wheel_nodes.clear()
+	_wheel_bases.clear()
+	_wheel_positions.clear()
+	use_glb = glb
+	if glb:
+		var info := CarModel.build_player_visual(visual)
+		if not info.is_empty():
+			_model_root = info["root"]
+			_wheel_nodes = info["wheels"]
+			_wheel_bases = info["bases"]
+			_wheel_positions = info["positions"]
+			return
+	# Old box car (fallback, F2 in game).
+	var body := MeshInstance3D.new()
+	var body_mesh := BoxMesh.new()
+	body_mesh.size = Vector3(1.84, 0.72, 4.2)
+	body.mesh = body_mesh
+	var body_mat := StandardMaterial3D.new()
+	body_mat.albedo_color = Color(0.72, 0.12, 0.10)
+	body_mat.metallic = 0.45
+	body_mat.roughness = 0.28
+	body_mesh.material = body_mat
+	body.position.y = 0.35
+	visual.add_child(body)
+	var cabin := MeshInstance3D.new()
+	var cabin_mesh := BoxMesh.new()
+	cabin_mesh.size = Vector3(1.62, 0.62, 2.1)
+	cabin.mesh = cabin_mesh
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.10, 0.13, 0.16)
+	glass.metallic = 0.6
+	glass.roughness = 0.08
+	cabin_mesh.material = glass
+	cabin.position = Vector3(0.0, 0.92, -0.20)
+	visual.add_child(cabin)
+	var tyre_mat := StandardMaterial3D.new()
+	tyre_mat.albedo_color = Color(0.05, 0.05, 0.055)
+	tyre_mat.roughness = 0.9
+	var spots := [
+		Vector3(-0.82, -0.06, -1.38), Vector3(0.82, -0.06, -1.38),
+		Vector3(-0.82, -0.06, 1.34), Vector3(0.82, -0.06, 1.34),
+	]
+	for p in spots:
+		var wheel_mesh := MeshInstance3D.new()
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 0.34
+		cyl.bottom_radius = 0.34
+		cyl.height = 0.24
+		cyl.radial_segments = 14
+		cyl.rings = 1
+		cyl.material = tyre_mat
+		wheel_mesh.mesh = cyl
+		wheel_mesh.position = p
+		wheel_mesh.rotation_degrees = Vector3(0.0, 0.0, 90.0)
+		visual.add_child(wheel_mesh)
+
+func set_glb_mode(on: bool) -> void:
+	if visual == null or on == use_glb:
+		return
+	_build_visual(on)
+
 func get_speed_kmh() -> int:
 	return int(round(linear_velocity.length() * 3.6))
 
@@ -132,9 +166,20 @@ func _exit_tree() -> void:
 		engine_player.stop()
 	_playback = null
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if visual != null and is_instance_valid(visual):
 		visual.global_transform = global_transform
+	if _model_root != null:
+		# Spin the wheels with the real speed and steer the front pair.
+		var fwd_speed := linear_velocity.dot(-global_transform.basis.z)
+		_wheel_spin -= fwd_speed * delta / CarModel.WHEEL_RADIUS
+		var spin_basis := Basis(Vector3.RIGHT, _wheel_spin)
+		for i in _wheel_nodes.size():
+			var n := _wheel_nodes[i] as Node3D
+			if n == null:
+				continue
+			var st := steer if i < 2 else 0.0
+			n.transform = Transform3D(Basis(Vector3.UP, st) * (_wheel_bases[i] as Basis) * spin_basis, _wheel_positions[i])
 	_fill_audio()
 
 func _physics_process(delta: float) -> void:
@@ -152,6 +197,7 @@ func _physics_process(delta: float) -> void:
 	if Input.is_key_pressed(KEY_SPACE):
 		brake = MAX_BRAKE
 	_throttle = throttle
+	_brake_input = brake
 
 	var speed := linear_velocity.length()
 	var target_steer := steer_in * MAX_STEER * clampf(1.0 - speed / 60.0, 0.35, 1.0)
@@ -185,6 +231,15 @@ func _physics_process(delta: float) -> void:
 		rev_rpm = IDLE_RPM + 1400.0
 	target_rpm = clampf(maxf(target_rpm, rev_rpm), IDLE_RPM, REDLINE_RPM)
 	rpm = lerpf(rpm, target_rpm, clampf(delta * 7.0, 0.0, 1.0))
+
+	# Tyre slip for the skid marks: hard braking, or side slide at speed.
+	var slip := 0.0
+	if brake > 0.5 and speed > 2.5:
+		slip = 1.0
+	var lat_speed := absf(linear_velocity.dot(global_transform.basis.x))
+	if lat_speed > 2.2 and speed > 4.0:
+		slip = maxf(slip, clampf((lat_speed - 2.2) / 3.0 + 0.35, 0.0, 1.0))
+	skid = lerpf(skid, slip, clampf(delta * 8.0, 0.0, 1.0))
 
 func _fill_audio() -> void:
 	if _playback == null:

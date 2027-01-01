@@ -5,8 +5,11 @@ extends Node3D
 const CityScript := preload("res://scripts/city.gd")
 const PropsScript := preload("res://scripts/props.gd")
 const TrafficScript := preload("res://scripts/traffic.gd")
+const PedestriansScript := preload("res://scripts/pedestrians.gd")
 const LandmarksScript := preload("res://scripts/landmarks.gd")
 const VehicleScript := preload("res://scripts/vehicle.gd")
+const SkidScript := preload("res://scripts/skid_marks.gd")
+const CarModelScript := preload("res://scripts/car_model.gd")
 
 const SPAWN := Vector3(0.0, 2.2, 0.0)
 const CAM_NAMES := ["Chase", "Hood", "Cinematic"]
@@ -15,6 +18,11 @@ const QUALITY_KEYS := ["high", "low", "ultra"]
 
 var city
 var car: VehicleBody3D
+var skid_marks: MeshInstance3D
+var props_node: Node3D
+var traffic_node: Node3D
+var pedestrians_node: Node3D
+var glb_cars := CarModelScript.USE_GLB
 var player: CharacterBody3D
 var camera: Camera3D
 var speed_label: Label
@@ -34,19 +42,26 @@ func _ready() -> void:
 	add_child(city)
 	print("CITY OK")
 
-	var props := Node3D.new()
-	props.set_script(PropsScript)
-	props.name = "Props"
-	add_child(props)
-	props.build(city.major_routes, city.all_routes, city)
+	props_node = Node3D.new()
+	props_node.set_script(PropsScript)
+	props_node.name = "Props"
+	add_child(props_node)
+	props_node.build(city.major_routes, city.all_routes, city)
 	print("PROPS OK")
 
-	var traffic := Node3D.new()
-	traffic.set_script(TrafficScript)
-	traffic.name = "Traffic"
-	add_child(traffic)
-	traffic.build(city.all_routes)
+	# --- Dynamic actors (separate from the static city model) ---
+	traffic_node = Node3D.new()
+	traffic_node.set_script(TrafficScript)
+	traffic_node.name = "Traffic"
+	add_child(traffic_node)
+	traffic_node.build(city.all_routes)
 	print("TRAFFIC OK")
+
+	pedestrians_node = Node3D.new()
+	pedestrians_node.set_script(PedestriansScript)
+	pedestrians_node.name = "Pedestrians"
+	add_child(pedestrians_node)
+	pedestrians_node.build(city.all_routes)
 
 	var landmarks := Node3D.new()
 	landmarks.set_script(LandmarksScript)
@@ -61,7 +76,14 @@ func _ready() -> void:
 	car.position = SPAWN
 	add_child(car)
 	add_child(car.visual)
-	print("CAR OK")
+
+	skid_marks = MeshInstance3D.new()
+	skid_marks.set_script(SkidScript)
+	skid_marks.name = "SkidMarks"
+	add_child(skid_marks)
+	skid_marks.car = car
+	glb_cars = car.use_glb
+	print("CAR OK (model: %s)" % ("GLB" if glb_cars else "box"))
 
 	player = CharacterBody3D.new()
 	player.name = "Player"
@@ -88,12 +110,12 @@ func _ready() -> void:
 	info_label = Label.new()
 	info_label.position = Vector2(24.0, 62.0)
 	info_label.add_theme_font_size_override("font_size", 18)
-	info_label.text = "Graphics: High   Camera: Chase"
+	info_label.text = "Graphics: High   Camera: Chase   Cars: %s" % ("GLB" if glb_cars else "box")
 	hud.add_child(info_label)
 	hint_label = Label.new()
 	hint_label.position = Vector2(24.0, 90.0)
 	hint_label.add_theme_font_size_override("font_size", 16)
-	hint_label.text = "F: get out / get in   W A S D: drive   Space: brake   C: camera   F1: graphics (High/Low/Ultra)   R: reset car"
+	hint_label.text = "F: get out / get in   W A S D: drive   Space: brake   C: camera   F1: graphics (High/Low/Ultra)   F2: cars (GLB/box)   R: reset car"
 	hud.add_child(hint_label)
 	print("HUD OK")
 
@@ -123,6 +145,7 @@ func _exit_tree() -> void:
 		n.mesh = null
 	for n in find_children("*", "MultiMeshInstance3D", true, false):
 		n.multimesh = null
+	CarModelScript.cleanup()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -131,14 +154,24 @@ func _unhandled_input(event: InputEvent) -> void:
 				_switch_mode()
 			KEY_C:
 				cam_mode = (cam_mode + 1) % CAM_NAMES.size()
+				_update_info()
 			KEY_F1:
 				quality_idx = (quality_idx + 1) % QUALITY_KEYS.size()
 				city.set_quality(QUALITY_KEYS[quality_idx])
-				info_label.text = "Graphics: " + QUALITY_NAMES[quality_idx] + "   Camera: " + CAM_NAMES[cam_mode]
+				_update_info()
+			KEY_F2:
+				glb_cars = not glb_cars
+				car.set_glb_mode(glb_cars)
+				traffic_node.set_glb_mode(glb_cars)
+				props_node.set_glb_mode(glb_cars)
+				_update_info()
 			KEY_R:
 				car.global_transform = Transform3D(Basis.IDENTITY, SPAWN)
 				car.linear_velocity = Vector3.ZERO
 				car.angular_velocity = Vector3.ZERO
+
+func _update_info() -> void:
+	info_label.text = "Graphics: %s   Camera: %s   Cars: %s" % [QUALITY_NAMES[quality_idx], CAM_NAMES[cam_mode], ("GLB" if glb_cars else "box")]
 
 func _switch_mode() -> void:
 	if in_car:
@@ -153,11 +186,15 @@ func _switch_mode() -> void:
 			car.global_position = player.global_position + Vector3.UP * 1.5
 
 func _physics_process(delta: float) -> void:
+	if skid_marks != null:
+		skid_marks.update_marks(delta)
 	if in_car:
 		_car_camera(delta)
 		player.set_physics_process(false)
 		var kmh: int = int(round(car.linear_velocity.length() * 3.6))
 		speed_label.text = "%d km/h" % kmh
+		if city != null and city.has_method("update_chunks"):
+			city.update_chunks(Vector2(car.global_position.x, car.global_position.z), 500.0)
 	else:
 		_speed_fx = lerpf(_speed_fx, 0.0, clampf(delta * 6.0, 0.0, 1.0))
 		car.set_physics_process(false)

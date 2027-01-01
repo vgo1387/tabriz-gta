@@ -3,8 +3,8 @@ extends Node3D
 # Stylized 3D landmarks of Tabriz built from simple primitives and placed at real map
 # positions. Anchors come from matching OSM building names; a few are approximate.
 
-const LON0 := 46.2930
-const LAT0 := 38.0730
+const LON0 := 46.29628
+const LAT0 := 38.07412
 const M_PER_DEG_LON := 87836.0
 const M_PER_DEG_LAT := 110205.0
 
@@ -19,6 +19,7 @@ const FALLBACK := {
 	"museum": Vector2(38.07359, 46.30004),
 	"constitution": Vector2(38.08175, 46.28869),
 	"jameh_mosque": Vector2(38.08094, 46.29087),
+	"elgoli": Vector2(38.0460, 46.3270),
 }
 
 var brick: StandardMaterial3D
@@ -45,6 +46,7 @@ func build(anchors: Dictionary, city = null) -> void:
 	_build_museum(_site("museum", anchors))
 	_build_constitution(_site("constitution", anchors))
 	_build_jameh(_site("jameh_mosque", anchors))
+	_build_elgoli(_site("elgoli", anchors))
 	print("Landmarks built: " + ", ".join(built))
 
 func _site(key: String, anchors: Dictionary) -> Vector2:
@@ -294,3 +296,22 @@ func _build_jameh(pos: Vector2) -> void:
 		_cone(g, 1.3, 4.5, turquoise, Vector3(sx, 30.0, 12.5))
 	_box(g, Vector3(11.0, 15.0, 4.0), brick_red, Vector3(0.0, 7.5, 13.5))
 	_box(g, Vector3(6.5, 9.0, 0.8), dark, Vector3(0.0, 4.5, 15.6))
+
+func _build_elgoli(pos: Vector2) -> void:
+	var g := _group(pos, "El Goli", "ElGoli", 18.0)
+	# Octagonal-ish lake: use a cylinder.
+	_cyl(g, 110.0, 110.0, 0.6, water, Vector3(0.0, 0.3, 0.0), Vector3.ZERO, 8)
+	# Lake rim / walkway.
+	_cyl(g, 112.0, 112.0, 0.4, stone, Vector3(0.0, 0.5, 0.0), Vector3.ZERO, 8)
+	# Causeway from south.
+	_box(g, Vector3(6.0, 0.5, 90.0), stone, Vector3(0.0, 0.45, 55.0))
+	# Pavilion in center.
+	_box(g, Vector3(14.0, 6.0, 14.0), plaster, Vector3(0.0, 3.0, 0.0))
+	_box(g, Vector3(16.0, 0.8, 16.0), brick_red, Vector3(0.0, 6.4, 0.0))
+	_sphere(g, 5.0, 9.0, turquoise, Vector3(0.0, 8.0, 0.0), Vector3(1.0, 0.85, 1.0))
+	_cone(g, 1.0, 3.5, gold, Vector3(0.0, 13.5, 0.0))
+	# Corner turrets.
+	for sx in [-6.0, 6.0]:
+		for sz in [-6.0, 6.0]:
+			_cyl(g, 1.2, 1.4, 7.0, brick, Vector3(sx, 3.5, sz))
+			_cone(g, 1.3, 3.0, turquoise, Vector3(sx, 8.5, sz))

@@ -1,11 +1,14 @@
 extends Node3D
 
+const CarModel := preload("res://scripts/car_model.gd")
+
 # Street furniture placed along the real OSM roads: street lamps, trees, parked cars
 # and roadside billboards. Everything uses MultiMesh so the draw call count stays low.
 
 var rng := RandomNumberGenerator.new()
 var lamp_count := 0
 var tree_count := 0
+var bush_count := 0
 var parked_count := 0
 var billboard_count := 0
 var bench_count := 0
@@ -15,8 +18,12 @@ var bus_stop_count := 0
 var signal_count := 0
 var pole_count := 0
 var sign_count := 0
+var use_glb := CarModel.USE_GLB
+var _parked_box_nodes: Array = []
+var _parked_glb_nodes: Array = []
 
 const MAX_TREES := 7000
+const MAX_BUSHES := 9000
 const MAX_PARKED := 1600
 const MAX_BILLBOARDS := 320
 const MAP_X := 3200.0
@@ -54,6 +61,7 @@ func build(major_routes: Array, all_routes: Array, city = null) -> void:
 	rng.seed = 20260101
 	_build_lamps(major_routes)
 	_build_trees(all_routes)
+	_build_bushes(all_routes)
 	_build_parked_cars(all_routes)
 	_build_billboards(major_routes, city)
 	_build_traffic_lights(major_routes)
@@ -62,7 +70,7 @@ func build(major_routes: Array, all_routes: Array, city = null) -> void:
 	_build_bus_stops(major_routes, city)
 	_build_utility_poles(all_routes)
 	_build_road_signs(major_routes, city)
-	print("Props: %d lamps, %d trees, %d parked cars, %d billboards" % [lamp_count, tree_count, parked_count, billboard_count])
+	print("Props: %d lamps, %d trees, %d bushes, %d parked cars, %d billboards" % [lamp_count, tree_count, bush_count, parked_count, billboard_count])
 	print("Street detail: %d signals, %d benches, %d bins, %d hydrants, %d bus stops, %d utility poles, %d road signs" % [signal_count, bench_count, bin_count, hydrant_count, bus_stop_count, pole_count, sign_count])
 
 # ---------------------------------------------------------------- lamps
@@ -183,6 +191,69 @@ func _build_trees(routes: Array) -> void:
 	_make_mm(trunk_mesh, bark, trunks, [], "TreeTrunks")
 	_make_mm(crown_mesh, leaf, crowns, [], "TreeCrowns")
 
+# ---------------------------------------------------------------- bushes
+
+func _build_bushes(routes: Array) -> void:
+	# Low green bushes scattered on both sides of the roads and next to buildings.
+	var bush_mesh := SphereMesh.new()
+	bush_mesh.radius = 0.75
+	bush_mesh.height = 0.95
+	bush_mesh.radial_segments = 7
+	bush_mesh.rings = 4
+	var xs: Array = []
+	var colors: Array = []
+	var greens := [Color(0.16, 0.30, 0.11), Color(0.21, 0.36, 0.14), Color(0.26, 0.34, 0.12), Color(0.13, 0.26, 0.12), Color(0.30, 0.38, 0.16)]
+	var step := 9.0
+	for r in routes:
+		if bush_count >= MAX_BUSHES:
+			break
+		var pts: PackedVector2Array = r["pts"]
+		var hw: float = r["hw"]
+		if hw < 2.5:
+			continue
+		var carry := rng.randf() * step
+		for i in range(pts.size() - 1):
+			if bush_count >= MAX_BUSHES:
+				break
+			var a := pts[i]
+			var b := pts[i + 1]
+			var d := b - a
+			var seg := d.length()
+			if seg < 1.0:
+				continue
+			d /= seg
+			var n := Vector2(-d.y, d.x)
+			var t := step - carry
+			while t < seg:
+				# a small clump of 1-3 bushes
+				if rng.randf() < 0.55:
+					var side := 1.0 if rng.randf() < 0.5 else -1.0
+					var off := hw + 2.0 + rng.randf() * 4.5
+					var clump := 1 + int(rng.randf() * 3.0)
+					for k in clump:
+						var p := a + d * t + n * side * off + Vector2(rng.randf_range(-0.6, 0.6), rng.randf_range(-0.6, 0.6))
+						if absf(p.x) < MAP_X and absf(p.y) < MAP_Z:
+							var sx := 0.55 + rng.randf() * 0.9
+							var sy := 0.55 + rng.randf() * 0.7
+							var yaw := rng.randf() * TAU
+							xs.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sx, sy, sx)), Vector3(p.x, 0.30 * sy, p.y)))
+							colors.append(greens[rng.randi() % greens.size()])
+							bush_count += 1
+							if bush_count >= MAX_BUSHES:
+								break
+				t += step
+				if bush_count >= MAX_BUSHES:
+					break
+			carry = seg - (t - step)
+		if bush_count >= MAX_BUSHES:
+			break
+	if xs.is_empty():
+		return
+	var leaf := _metal(Color(1, 1, 1), 1.0, 0.0)
+	leaf.vertex_color_use_as_albedo = true
+	var mmi := _make_mm(bush_mesh, leaf, xs, colors, "Bushes")
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
 # ---------------------------------------------------------------- parked cars
 
 func _car_paints() -> Array:
@@ -209,6 +280,8 @@ func _build_parked_cars(routes: Array) -> void:
 	var wheels: Array = []
 	var colors: Array = []
 	var wheel_colors: Array = []
+	var glb_bases: Array = []
+	var glb_paints: Array = []
 	var palette := _car_paints()
 	var wheel_rot := Basis(Vector3(0, 0, 1), PI * 0.5)
 	var wheel_offsets := [Vector3(0.82, 0.32, 1.32), Vector3(-0.82, 0.32, 1.32), Vector3(0.82, 0.32, -1.3), Vector3(-0.82, 0.32, -1.3)]
@@ -246,6 +319,8 @@ func _build_parked_cars(routes: Array) -> void:
 						var col: Color = palette[rng.randi() % palette.size()]
 						bodies.append(base * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.62, 0.0)))
 						colors.append(col)
+						glb_bases.append(base)
+						glb_paints.append(col)
 						cabins.append(base * Transform3D(Basis.IDENTITY, Vector3(0.0, 1.14, -0.15)))
 						for wo in wheel_offsets:
 							wheels.append(base * Transform3D(wheel_rot, wo))
@@ -267,9 +342,26 @@ func _build_parked_cars(routes: Array) -> void:
 	var cabin_mat := _metal(Color(0.06, 0.08, 0.11), 0.08, 0.85)
 	var wheel_mat := _metal(Color(1, 1, 1), 0.9, 0.0)
 	wheel_mat.vertex_color_use_as_albedo = true
-	_make_mm(body_mesh, body_mat, bodies, colors, "ParkedCarBodies")
-	_make_mm(cabin_mesh, cabin_mat, cabins, [], "ParkedCarCabins")
-	_make_mm(wheel_mesh, wheel_mat, wheels, wheel_colors, "ParkedCarWheels")
+	_parked_box_nodes.append(_make_mm(body_mesh, body_mat, bodies, colors, "ParkedCarBodies"))
+	_parked_box_nodes.append(_make_mm(cabin_mesh, cabin_mat, cabins, [], "ParkedCarCabins"))
+	_parked_box_nodes.append(_make_mm(wheel_mesh, wheel_mat, wheels, wheel_colors, "ParkedCarWheels"))
+	# GLB car look (default). F2 in game switches back to the box cars above.
+	_parked_glb_nodes = CarModel.make_multimeshes(self, glb_bases, glb_paints, "ParkedGLB")
+	if _parked_glb_nodes.is_empty():
+		use_glb = false
+	_apply_parked_mode()
+
+func set_glb_mode(on: bool) -> void:
+	if on and _parked_glb_nodes.is_empty():
+		return
+	use_glb = on
+	_apply_parked_mode()
+
+func _apply_parked_mode() -> void:
+	for n in _parked_box_nodes:
+		(n as Node3D).visible = not use_glb
+	for n in _parked_glb_nodes:
+		(n as Node3D).visible = use_glb
 
 # ---------------------------------------------------------------- billboards
 

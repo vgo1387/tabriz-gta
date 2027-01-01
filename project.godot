@@ -35,3 +35,11 @@ action_interact={
 "deadzone": 0.5,
 "events": [ ]
 }
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/active_ragdoll/plugin.cfg", "res://addons/shaker/plugin.cfg", "res://addons/proton_scatter/plugin.cfg")
