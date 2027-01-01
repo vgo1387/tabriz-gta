@@ -1,0 +1,151 @@
+clip,name,category,prompt,root_motion_file,in_place_file,steady_loop,frames,fps,seconds,root_travel_cm
+001,Forward Walk,Locomotion,A person walks forward at a relaxed pace.,RootMotion/001_walk_forward.fbx,InPlace/001_walk_forward_InPlace.fbx,yes,151,30,5.0,619.91
+002,Backward Walk,Locomotion,A person walks backward carefully.,RootMotion/002_walk_backward.fbx,InPlace/002_walk_backward_InPlace.fbx,yes,151,30,5.0,360.0
+003,Side Steps,Locomotion,A person takes sideways steps to the left.,RootMotion/003_side_step.fbx,InPlace/003_side_step_InPlace.fbx,yes,151,30,5.0,424.31
+004,Circle Walk,Locomotion,A person walks in a circle.,RootMotion/004_walk_circle.fbx,InPlace/004_walk_circle_InPlace.fbx,yes,181,30,6.0,214.11
+005,Slalom Walk,Locomotion,A person walks along a winding slalom path.,RootMotion/005_slalom_walk.fbx,InPlace/005_slalom_walk_InPlace.fbx,yes,181,30,6.0,592.55
+006,Tiptoe,Locomotion,A person walks on tiptoe.,RootMotion/006_tiptoe.fbx,InPlace/006_tiptoe_InPlace.fbx,yes,151,30,5.0,359.95
+007,March,Locomotion,A person marches with high knees.,RootMotion/007_march.fbx,InPlace/007_march_InPlace.fbx,yes,151,30,5.0,460.0
+008,Limp,Locomotion,A person walks with a limp.,RootMotion/008_limp.fbx,InPlace/008_limp_InPlace.fbx,yes,181,30,6.0,370.0
+009,Sneak,Locomotion,A person sneaks forward quietly.,RootMotion/009_sneak.fbx,InPlace/009_sneak_InPlace.fbx,yes,181,30,6.0,320.0
+010,Confident Strut,Locomotion,A person struts confidently.,RootMotion/010_strut.fbx,InPlace/010_strut_InPlace.fbx,yes,151,30,5.0,487.96
+011,Jog,Locomotion,A person jogs forward.,RootMotion/011_jog.fbx,InPlace/011_jog_InPlace.fbx,yes,151,30,5.0,1375.15
+012,Sprint,Locomotion,A person sprints forward.,RootMotion/012_sprint.fbx,InPlace/012_sprint_InPlace.fbx,yes,151,30,5.0,3700.0
+013,Skip,Locomotion,A person skips forward.,RootMotion/013_skip.fbx,InPlace/013_skip_InPlace.fbx,yes,151,30,5.0,848.0
+014,Gallop,Locomotion,A person gallops sideways.,RootMotion/014_gallop.fbx,InPlace/014_gallop_InPlace.fbx,yes,151,30,5.0,832.0
+015,Carioca Steps,Locomotion,A person does carioca steps sideways.,RootMotion/015_carioca.fbx,InPlace/015_carioca_InPlace.fbx,yes,181,30,6.0,640.0
+016,Zigzag Run,Locomotion,A person runs in a zigzag pattern.,RootMotion/016_zigzag_run.fbx,InPlace/016_zigzag_run_InPlace.fbx,yes,181,30,6.0,1871.37
+017,Run In Place,Locomotion,A person runs in place.,RootMotion/017_run_in_place.fbx,,no,151,30,5.0,3.43
+018,Climb Stairs,Locomotion,A person walks up a flight of stairs.,RootMotion/018_climb_stairs.fbx,InPlace/018_climb_stairs_InPlace.fbx,no,181,30,6.0,290.0
+019,Descend Stairs,Locomotion,A person walks down a flight of stairs.,RootMotion/019_descend_stairs.fbx,InPlace/019_descend_stairs_InPlace.fbx,no,181,30,6.0,290.0
+020,Crouch Walk,Locomotion,A person walks forward in a crouch.,RootMotion/020_crouch_walk.fbx,InPlace/020_crouch_walk_InPlace.fbx,yes,151,30,5.0,296.0
+021,Wave Hello,Gestures,A person waves hello with one hand.,RootMotion/021_wave.fbx,,no,120,30,3.967,3.75
+022,Salute,Gestures,A person gives a military salute.,RootMotion/022_salute.fbx,,no,120,30,3.967,7.26
+023,Bow,Gestures,A person gives a respectful bow.,RootMotion/023_bow.fbx,,no,120,30,3.967,14.87
+024,Thumbs Up,Gestures,A person gives a thumbs up.,RootMotion/024_thumbs_up.fbx,,no,120,30,3.967,2.78
+025,Shrug,Gestures,A person shrugs in confusion.,RootMotion/025_shrug.fbx,,no,120,30,3.967,3.79
+026,Hands On Hips,Gestures,A person places both hands on their hips.,RootMotion/026_hands_on_hips.fbx,,no,120,30,3.967,7.46
+027,Point Into The Distance,Gestures,A person points into the distance.,RootMotion/027_point_distance.fbx,,no,120,30,3.967,4.5
+028,Beckon Closer,Gestures,A person beckons someone to come closer.,RootMotion/028_beckon.fbx,,no,120,30,3.967,3.54
+029,Stop Gesture,Gestures,A person holds up one palm to signal stop.,RootMotion/029_stop_palm.fbx,,no,120,30,3.967,14.62
+030,Applause,Gestures,A person claps enthusiastically.,RootMotion/030_clap.fbx,,no,150,30,4.967,6.27
+031,Victory Cheer,Gestures,A person raises both arms in a victory cheer.,RootMotion/031_cheer.fbx,,no,150,30,4.967,10.03
+032,Fist Pump,Gestures,A person pumps one fist in celebration.,RootMotion/032_fist_pump.fbx,InPlace/032_fist_pump_InPlace.fbx,no,120,30,3.967,28.69
+033,Heart Hands,Gestures,A person makes a heart shape with both hands.,RootMotion/033_heart_hands.fbx,,no,150,30,4.967,9.53
+034,Blow A Kiss,Gestures,A person blows a kiss.,RootMotion/034_blow_kiss.fbx,InPlace/034_blow_kiss_InPlace.fbx,no,120,30,3.967,16.67
+035,Facepalm,Gestures,A person facepalms in frustration.,RootMotion/035_facepalm.fbx,,no,120,30,3.967,13.54
+036,Laugh,Gestures,A person laughs heartily.,RootMotion/036_laugh.fbx,,no,150,30,4.967,12.77
+037,Cry,Gestures,A person cries with their face in their hands.,RootMotion/037_cry.fbx,,no,150,30,4.967,14.61
+038,Shush Gesture,Gestures,A person raises a finger to their lips to signal quiet.,RootMotion/038_shush.fbx,,no,120,30,3.967,4.07
+039,Handshake,Gestures,A person shakes hands with someone.,RootMotion/039_handshake.fbx,InPlace/039_handshake_InPlace.fbx,no,150,30,4.967,52.49
+040,High Five,Gestures,A person gives someone a high five.,RootMotion/040_high_five.fbx,InPlace/040_high_five_InPlace.fbx,no,120,30,3.967,45.9
+041,Football Throw,Sports,A person throws an American football overhand.,RootMotion/041_football_throw.fbx,InPlace/041_football_throw_InPlace.fbx,no,150,30,4.967,64.73
+042,Basketball Shot,Sports,A person takes a basketball jump shot.,RootMotion/042_basketball_shot.fbx,InPlace/042_basketball_shot_InPlace.fbx,no,150,30,4.967,20.47
+043,Baseball Swing,Sports,A person swings a baseball bat.,RootMotion/043_baseball_swing.fbx,InPlace/043_baseball_swing_InPlace.fbx,no,150,30,4.967,26.31
+044,Soccer Kick,Sports,A person kicks a soccer ball.,RootMotion/044_soccer_kick.fbx,InPlace/044_soccer_kick_InPlace.fbx,no,150,30,4.967,205.95
+045,Tennis Serve,Sports,A person serves a tennis ball.,RootMotion/045_tennis_serve.fbx,InPlace/045_tennis_serve_InPlace.fbx,no,180,30,5.967,82.68
+046,Golf Swing,Sports,A person swings a golf club.,RootMotion/046_golf_swing.fbx,InPlace/046_golf_swing_InPlace.fbx,no,180,30,5.967,29.7
+047,Volleyball Serve,Sports,A person serves a volleyball overhand.,RootMotion/047_volleyball_serve.fbx,InPlace/047_volleyball_serve_InPlace.fbx,no,150,30,4.967,111.19
+048,Bowling Roll,Sports,A person rolls a bowling ball.,RootMotion/048_bowling_roll.fbx,InPlace/048_bowling_roll_InPlace.fbx,no,180,30,5.967,228.36
+049,Frisbee Throw,Sports,A person throws a frisbee.,RootMotion/049_frisbee_throw.fbx,InPlace/049_frisbee_throw_InPlace.fbx,no,150,30,4.967,137.46
+050,Javelin Throw,Sports,A person throws a javelin.,RootMotion/050_javelin_throw.fbx,InPlace/050_javelin_throw_InPlace.fbx,no,180,30,5.967,420.57
+051,Shot Put,Sports,A person performs a shot put.,RootMotion/051_shot_put.fbx,InPlace/051_shot_put_InPlace.fbx,no,150,30,4.967,114.94
+052,Discus Throw,Sports,A person throws a discus.,RootMotion/052_discus_throw.fbx,InPlace/052_discus_throw_InPlace.fbx,no,180,30,5.967,159.56
+053,Archery Shot,Sports,A person shoots an arrow from a bow.,RootMotion/053_archery_shot.fbx,InPlace/053_archery_shot_InPlace.fbx,no,180,30,5.967,3.36
+054,Fencing Lunge,Sports,A person performs a fencing lunge.,RootMotion/054_fencing_lunge.fbx,InPlace/054_fencing_lunge_InPlace.fbx,no,150,30,4.967,82.33
+055,Cricket Bat Swing,Sports,A person swings a cricket bat.,RootMotion/055_cricket_swing.fbx,InPlace/055_cricket_swing_InPlace.fbx,no,150,30,4.967,49.86
+056,Table Tennis Forehand,Sports,A person hits a table tennis forehand.,RootMotion/056_table_tennis_forehand.fbx,InPlace/056_table_tennis_forehand_InPlace.fbx,no,150,30,4.967,29.44
+057,Badminton Smash,Sports,A person performs a badminton smash.,RootMotion/057_badminton_smash.fbx,InPlace/057_badminton_smash_InPlace.fbx,no,150,30,4.967,46.6
+058,Rugby Pass,Sports,A person passes a rugby ball sideways.,RootMotion/058_rugby_pass.fbx,InPlace/058_rugby_pass_InPlace.fbx,no,150,30,4.967,1669.4
+059,Baseball Catch,Sports,A person catches a baseball in a glove.,RootMotion/059_baseball_catch.fbx,InPlace/059_baseball_catch_InPlace.fbx,no,150,30,4.967,147.17
+060,Dodgeball Dodge,Sports,A person dodges a ball by leaning sideways.,RootMotion/060_dodgeball_dodge.fbx,InPlace/060_dodgeball_dodge_InPlace.fbx,no,120,30,3.967,57.12
+061,Goalkeeper Dive,Sports,A person dives sideways to save a soccer ball.,RootMotion/061_goalkeeper_dive.fbx,InPlace/061_goalkeeper_dive_InPlace.fbx,no,180,30,5.967,130.62
+062,Jump Rope,Sports,A person jumps rope.,RootMotion/062_jump_rope.fbx,,no,180,30,5.967,4.44
+063,Rowing,Sports,A person rows a boat.,RootMotion/063_rowing.fbx,InPlace/063_rowing_InPlace.fbx,no,180,30,5.967,34.06
+064,Overhead Weightlift,Sports,A person lifts a barbell overhead.,RootMotion/064_overhead_weightlift.fbx,InPlace/064_overhead_weightlift_InPlace.fbx,no,180,30,5.967,35.13
+065,Skateboard Push,Sports,A person pushes off on a skateboard.,RootMotion/065_skateboard_push.fbx,InPlace/065_skateboard_push_InPlace.fbx,no,210,30,6.967,1135.63
+066,Jab Cross,Combat,A person throws a boxing jab and cross.,RootMotion/066_jab_cross.fbx,InPlace/066_jab_cross_InPlace.fbx,no,120,30,3.967,28.96
+067,Uppercut,Combat,A person throws a boxing uppercut.,RootMotion/067_uppercut.fbx,InPlace/067_uppercut_InPlace.fbx,no,120,30,3.967,20.16
+068,Hook Punch,Combat,A person throws a boxing hook.,RootMotion/068_hook_punch.fbx,,no,120,30,3.967,12.14
+069,Hammerfist,Combat,A person delivers a downward hammerfist strike.,RootMotion/069_hammerfist.fbx,InPlace/069_hammerfist_InPlace.fbx,no,120,30,3.967,20.41
+070,Palm Strike,Combat,A person delivers a forward palm strike.,RootMotion/070_palm_strike.fbx,InPlace/070_palm_strike_InPlace.fbx,no,120,30,3.967,35.66
+071,Elbow Strike,Combat,A person delivers a sideways elbow strike.,RootMotion/071_elbow_strike.fbx,InPlace/071_elbow_strike_InPlace.fbx,no,120,30,3.967,30.52
+072,Knee Strike,Combat,A person delivers a knee strike.,RootMotion/072_knee_strike.fbx,InPlace/072_knee_strike_InPlace.fbx,no,120,30,3.967,33.76
+073,Front Kick,Combat,A person performs a front kick.,RootMotion/073_front_kick.fbx,InPlace/073_front_kick_InPlace.fbx,no,120,30,3.967,83.35
+074,Roundhouse Kick,Combat,A person performs a roundhouse kick.,RootMotion/074_roundhouse_kick.fbx,InPlace/074_roundhouse_kick_InPlace.fbx,no,150,30,4.967,61.5
+075,Side Kick,Combat,A person performs a side kick.,RootMotion/075_side_kick.fbx,InPlace/075_side_kick_InPlace.fbx,no,150,30,4.967,44.49
+076,Spinning Back Kick,Combat,A person performs a spinning back kick.,RootMotion/076_spinning_back_kick.fbx,InPlace/076_spinning_back_kick_InPlace.fbx,no,150,30,4.967,66.84
+077,Axe Kick,Combat,A person performs an axe kick.,RootMotion/077_axe_kick.fbx,InPlace/077_axe_kick_InPlace.fbx,no,150,30,4.967,56.28
+078,Low Leg Sweep,Combat,A person performs a low sweeping kick.,RootMotion/078_low_sweep.fbx,InPlace/078_low_sweep_InPlace.fbx,no,75,30,2.467,56.36
+079,Boxing Guard,Combat,A person maintains a boxing guard with light footwork.,RootMotion/079_boxing_guard.fbx,InPlace/079_boxing_guard_InPlace.fbx,no,150,30,4.967,17.24
+080,Slip A Punch,Combat,A person slips an incoming punch.,RootMotion/080_slip_punch.fbx,,no,120,30,3.967,6.33
+081,Duck A Punch,Combat,A person ducks under an incoming punch.,RootMotion/081_duck_punch.fbx,,no,120,30,3.967,10.95
+082,Forearm Block,Combat,A person blocks a strike with one forearm.,RootMotion/082_forearm_block.fbx,,no,120,30,3.967,7.53
+083,Sword Slash,Combat,A person swings a sword diagonally.,RootMotion/083_sword_slash.fbx,InPlace/083_sword_slash_InPlace.fbx,no,150,30,4.967,76.14
+084,Sword Thrust,Combat,A person thrusts a sword forward.,RootMotion/084_sword_thrust.fbx,InPlace/084_sword_thrust_InPlace.fbx,no,120,30,3.967,48.68
+085,Shield Block,Combat,A person raises a shield to block.,RootMotion/085_shield_block.fbx,InPlace/085_shield_block_InPlace.fbx,no,120,30,3.967,21.42
+086,Spear Thrust,Combat,A person thrusts a spear with both hands.,RootMotion/086_spear_thrust.fbx,InPlace/086_spear_thrust_InPlace.fbx,no,150,30,4.967,65.38
+087,Overhead Axe Strike,Combat,A person swings a two-handed axe downward.,RootMotion/087_axe_strike.fbx,InPlace/087_axe_strike_InPlace.fbx,no,150,30,4.967,17.44
+088,Aim A Rifle,Combat,A person aims a rifle from the shoulder.,RootMotion/088_rifle_aim.fbx,,no,150,30,4.967,9.51
+089,Draw A Pistol,Combat,A person draws a pistol from a hip holster.,RootMotion/089_pistol_draw.fbx,,no,120,30,3.967,7.41
+090,Staff Spin,Combat,A person spins a staff in front of their body.,RootMotion/090_staff_spin.fbx,,no,180,30,5.967,9.59
+091,Backflip,Acrobatics,A person performs a standing backflip.,RootMotion/091_backflip.fbx,InPlace/091_backflip_InPlace.fbx,no,180,30,5.967,84.27
+092,Frontflip,Acrobatics,A person performs a frontflip.,RootMotion/092_frontflip.fbx,InPlace/092_frontflip_InPlace.fbx,no,180,30,5.967,119.26
+093,Cartwheel,Acrobatics,A person performs a cartwheel.,RootMotion/093_cartwheel.fbx,InPlace/093_cartwheel_InPlace.fbx,no,180,30,5.967,292.51
+094,Handstand,Acrobatics,A person holds a handstand.,RootMotion/094_handstand.fbx,InPlace/094_handstand_InPlace.fbx,no,180,30,5.967,122.4
+095,Forward Roll,Acrobatics,A person performs a forward somersault on the ground.,RootMotion/095_forward_roll.fbx,InPlace/095_forward_roll_InPlace.fbx,no,96,30,3.167,223.88
+096,Backward Roll,Acrobatics,A person performs a backward roll on the ground.,RootMotion/096_backward_roll.fbx,InPlace/096_backward_roll_InPlace.fbx,no,120,30,3.967,161.54
+097,Headstand,Acrobatics,A person holds a headstand.,RootMotion/097_headstand.fbx,InPlace/097_headstand_InPlace.fbx,no,180,30,5.967,99.57
+098,Kip Up,Acrobatics,A person performs a kip up.,RootMotion/098_kip_up.fbx,InPlace/098_kip_up_InPlace.fbx,no,180,30,5.967,31.81
+099,Aerial Cartwheel,Acrobatics,A person performs an aerial cartwheel without using their hands.,RootMotion/099_aerial_cartwheel.fbx,InPlace/099_aerial_cartwheel_InPlace.fbx,no,180,30,5.967,255.12
+100,Split Leap,Acrobatics,A person performs a split leap.,RootMotion/100_split_leap.fbx,InPlace/100_split_leap_InPlace.fbx,no,150,30,4.967,325.9
+101,Tuck Jump,Acrobatics,A person performs a tuck jump.,RootMotion/101_tuck_jump.fbx,InPlace/101_tuck_jump_InPlace.fbx,no,120,30,3.967,21.04
+102,Burpee,Acrobatics,A person performs a burpee.,RootMotion/102_burpee.fbx,InPlace/102_burpee_InPlace.fbx,no,210,30,6.967,22.61
+103,One Leg Balance,Acrobatics,A person balances on one leg with their arms extended.,RootMotion/103_one_leg_balance.fbx,,no,150,30,4.967,12.8
+104,Climb A Wall,Acrobatics,A person climbs a wall.,RootMotion/104_wall_climb.fbx,,no,240,30,7.967,0.0
+105,Standing Backbend,Acrobatics,A person bends backward into a standing backbend.,RootMotion/105_standing_backbend.fbx,InPlace/105_standing_backbend_InPlace.fbx,no,210,30,6.967,25.86
+106,Sit On A Bench,Daily Tasks,A person sits down on a bench.,RootMotion/106_bench_sit.fbx,InPlace/106_bench_sit_InPlace.fbx,no,180,30,5.967,40.22
+107,Table Slam,Daily Tasks,A person slams both hands onto a table.,RootMotion/107_table_slam.fbx,,no,150,30,4.967,14.27
+108,Open A Door,Daily Tasks,A person opens a door.,RootMotion/108_open_door.fbx,InPlace/108_open_door_InPlace.fbx,no,180,30,5.967,33.51
+109,Lift A Box,Daily Tasks,A person lifts a box from the floor.,RootMotion/109_lift_box.fbx,InPlace/109_lift_box_InPlace.fbx,no,180,30,5.967,34.39
+110,Reach A High Shelf,Daily Tasks,A person reaches for an object on a high shelf.,RootMotion/110_reach_high_shelf.fbx,InPlace/110_reach_high_shelf_InPlace.fbx,no,150,30,4.967,30.55
+111,Pick Something Up,Daily Tasks,A person picks up a small object from the floor.,RootMotion/111_pick_up_floor.fbx,InPlace/111_pick_up_floor_InPlace.fbx,no,150,30,4.967,35.2
+112,Sweep The Floor,Daily Tasks,A person sweeps the floor with a broom.,RootMotion/112_sweep_floor.fbx,InPlace/112_sweep_floor_InPlace.fbx,no,180,30,5.967,19.2
+113,Mop The Floor,Daily Tasks,A person mops the floor.,RootMotion/113_mop_floor.fbx,InPlace/113_mop_floor_InPlace.fbx,no,180,30,5.967,17.15
+114,Vacuum The Floor,Daily Tasks,A person vacuums the floor.,RootMotion/114_vacuum_floor.fbx,InPlace/114_vacuum_floor_InPlace.fbx,no,180,30,5.967,17.73
+115,Hammer A Nail,Daily Tasks,A person hammers a nail.,RootMotion/115_hammer_nail.fbx,,no,150,30,4.967,5.64
+116,Turn A Screw,Daily Tasks,A person turns a screw with a screwdriver.,RootMotion/116_turn_screw.fbx,,no,150,30,4.967,2.54
+117,Paint A Wall,Daily Tasks,A person paints a wall with a roller.,RootMotion/117_paint_wall.fbx,InPlace/117_paint_wall_InPlace.fbx,no,180,30,5.967,17.04
+118,Write On A Board,Daily Tasks,A person writes on a board.,RootMotion/118_write_board.fbx,InPlace/118_write_board_InPlace.fbx,no,180,30,5.967,17.15
+119,Type On A Keyboard,Daily Tasks,A person types on a keyboard.,RootMotion/119_type_keyboard.fbx,,no,180,30,5.967,0.16
+120,Drink From A Cup,Daily Tasks,A person drinks from a cup.,RootMotion/120_drink_cup.fbx,,no,150,30,4.967,3.43
+121,Eat With A Spoon,Daily Tasks,A person eats with a spoon.,RootMotion/121_eat_spoon.fbx,,no,150,30,4.967,0.24
+122,Brush Teeth,Daily Tasks,A person brushes their teeth.,RootMotion/122_brush_teeth.fbx,,no,150,30,4.967,2.71
+123,Comb Hair,Daily Tasks,A person combs their hair.,RootMotion/123_comb_hair.fbx,,no,150,30,4.967,2.49
+124,Tie Shoelaces,Daily Tasks,A person ties their shoelaces.,RootMotion/124_tie_shoelaces.fbx,InPlace/124_tie_shoelaces_InPlace.fbx,no,210,30,6.967,25.4
+125,Wash Hands,Daily Tasks,A person washes their hands.,RootMotion/125_wash_hands.fbx,,no,180,30,5.967,12.1
+126,Carry A Suitcase,Daily Tasks,A person carries a heavy suitcase.,RootMotion/126_carry_suitcase.fbx,InPlace/126_carry_suitcase_InPlace.fbx,no,181,30,6.0,439.9
+127,Push A Heavy Object,Daily Tasks,A person pushes a heavy object forward.,RootMotion/127_push_heavy_object.fbx,InPlace/127_push_heavy_object_InPlace.fbx,no,361,30,12.0,999.61
+128,Pull A Rope,Daily Tasks,A person pulls a rope hand over hand.,RootMotion/128_pull_rope.fbx,,no,180,30,5.967,0.0
+129,Use Binoculars,Daily Tasks,A person looks through binoculars.,RootMotion/129_use_binoculars.fbx,,no,150,30,4.967,4.73
+130,Answer A Phone,Daily Tasks,A person answers a phone and holds it to their ear.,RootMotion/130_answer_phone.fbx,,no,150,30,4.967,8.64
+131,Dance A Jig,Dance,A person dances a jig.,RootMotion/131_jig.fbx,InPlace/131_jig_InPlace.fbx,no,240,30,7.967,21.7
+132,Dance The Macarena,Dance,A person dances the Macarena.,RootMotion/132_macarena.fbx,,no,240,30,7.967,7.81
+133,Solo Waltz Steps,Dance,A person dances solo waltz steps.,RootMotion/133_waltz.fbx,InPlace/133_waltz_InPlace.fbx,no,210,30,6.967,21.95
+134,Solo Tango Steps,Dance,A person dances solo tango steps.,RootMotion/134_tango.fbx,InPlace/134_tango_InPlace.fbx,no,210,30,6.967,109.09
+135,Salsa Basic,Dance,A person dances salsa basic steps.,RootMotion/135_salsa.fbx,InPlace/135_salsa_InPlace.fbx,no,210,30,6.967,16.44
+136,Hip Hop Groove,Dance,A person dances hip hop.,RootMotion/136_hip_hop.fbx,,no,210,30,6.967,11.32
+137,Robot Dance,Dance,A person does the robot dance.,RootMotion/137_robot_dance.fbx,,no,180,30,5.967,10.2
+138,Moonwalk,Dance,A person moonwalks backward.,RootMotion/138_moonwalk.fbx,InPlace/138_moonwalk_InPlace.fbx,no,180,30,5.967,83.18
+139,The Twist,Dance,A person dances the twist.,RootMotion/139_twist.fbx,InPlace/139_twist_InPlace.fbx,no,180,30,5.967,15.04
+140,Charleston,Dance,A person dances the Charleston.,RootMotion/140_charleston.fbx,InPlace/140_charleston_InPlace.fbx,no,210,30,6.967,15.67
+141,Tap Shuffle,Dance,A person performs a tap dance shuffle.,RootMotion/141_tap_shuffle.fbx,,no,180,30,5.967,11.43
+142,Ballet Pirouette,Dance,A person performs a ballet pirouette.,RootMotion/142_ballet_pirouette.fbx,InPlace/142_ballet_pirouette_InPlace.fbx,no,150,30,4.967,33.34
+143,Belly Dance,Dance,A person belly dances.,RootMotion/143_belly_dance.fbx,,no,210,30,6.967,8.55
+144,Flamenco Stomps,Dance,A person dances flamenco.,RootMotion/144_flamenco.fbx,,no,210,30,6.967,8.9
+145,Disco Dance,Dance,A person dances disco with diagonal pointing gestures.,RootMotion/145_disco_point.fbx,,no,180,30,5.967,5.05
+146,Kneel Down,Locomotion,A person kneels down on one knee.,RootMotion/146_kneel.fbx,InPlace/146_kneel_InPlace.fbx,no,150,30,4.967,34.51
+147,Stand From A Chair,Locomotion,A person stands up from a chair.,RootMotion/147_stand_from_chair.fbx,,no,150,30,4.967,0.0
+148,Lie Down,Locomotion,A person lies down on their back.,RootMotion/148_lie_down.fbx,InPlace/148_lie_down_InPlace.fbx,no,180,30,5.967,46.14
+149,Rise From The Floor,Locomotion,A person gets up from the floor.,RootMotion/149_rise_from_floor.fbx,InPlace/149_rise_from_floor_InPlace.fbx,no,180,30,5.967,47.27
+150,Crouch Down,Locomotion,A person lowers into a crouch.,RootMotion/150_crouch_down.fbx,InPlace/150_crouch_down_InPlace.fbx,no,150,30,4.967,20.72
