@@ -32,3 +32,6 @@ Owner's words (Persian): «یه بازی شبیه جی تی ای بسازی ول
 2. A testable scene: ground, a street mesh, a car you can drive with solid grip, a chase camera, and an on-foot mode with enter and exit (key F).
 3. Run the headless check and fix all script errors. Do not export yet. Do not download huge data yet.
 4. End by writing PROGRESS.md with what works and what is next.
+
+## Standing goal (Fereydoun)
+- Make the game as heavy and detailed as the hardware allows. No artificial size cap. Dense city, many building types, street furniture, traffic, pedestrians, landmarks, HD PBR textures, HDRI sky, detailed cars, rich audio. Target 30 to 40 GB at the end.
