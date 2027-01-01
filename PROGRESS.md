@@ -40,3 +40,17 @@
 
 ### تست headless
 - `godot --headless --path . --quit-after 20` → exit 0، ۰ SCRIPT ERROR (فقط RID leak معمول dummy renderer).
+
+### RS6 (Audi RS6 2020) بررسی
+- بسته منابع دانلود شد (assets_bundle.zip از GitHub Releases).
+- RS6 به صورت ۲۰ فایل OBJ جداگانه (Body, Chassis, Mirrors, Steer, Rearlights, glass, leds, iInt, ...) بدون چرخ و بدون متریال/بافت است.
+- برای ماشین بازیکن نیاز به چرخ‌های چرخان و متریال PBR است؛ RS6 هیچ‌کدام را ندارد و تبدیل آن (OBJ→GLB + جداسازی چرخ + اختصاص متریال) هزینه بالایی دارد.
+- تصمیم: ماشین بازیکن روی Vinish «executive-sedan.glb» می‌ماند (GLB با Body + ۴ Wheel + Steering_Wheel، متریال PBR با Paint_*). Vinish بسیار بهتر است.
+- ۱۲ ماشین Vinish و ۴ ماژول جدید (mod_res_cement/roman/stone, mod_shop_cement) به پروژه اضافه شدند.
+
+### ویژگی‌های جدید (فاز ۲ ادامه)
+- محیط: WorldEnvironment با آسمان procedural (غروب)، مه گرم، مه حجمی (volumetric fog) که نور را می‌گیرد، Glow، تون‌مپ ACES.
+- خورشید: DirectionalLight3D با زاویه پایین (۱۶°) و رنگ طلایی.
+- چراغ جلو: دو SpotLight3D در جلوی ماشین (برد ۴۵m، زاویه ۳۲°)، چراغ ترمز عقب (OmniLight3D قرمز که هنگام ترمز روشن می‌شود). کلید L برای خاموش/روشن.
+- دکال‌های زمین: ۶۰۰ Decal (لکه روغن، ترک، برگ) با بافت‌های procedural، با fade بر اساس فاصله.
+- رد لاستیک: skid_marks.gd موجود بود؛ اضافه شد رد لاستیک هنگام launch سخت (burnout).
