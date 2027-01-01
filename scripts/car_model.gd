@@ -4,14 +4,14 @@ extends RefCounted
 # with GLTFDocument, so the project needs no Godot import step for it.
 # Switch: press F2 in game to swap between the box cars and the GLB cars.
 
-const GLB_PATH := "res://car_model/rs6/rs6_real.glb"
+const GLB_PATH := "res://assets/vehicles/real/vinish/realistic-cars/executive-sedan.glb"
 const USE_GLB := true
-const WHEEL_RADIUS := 0.355
-const WHEEL_X := 0.83
-const AXLE_FRONT_Z := -1.46
-const AXLE_REAR_Z := 1.46
-# The GLB has the ground at y = 0; the physics body origin sits about 0.4 m above ground.
-const VISUAL_Y := -0.395
+const WHEEL_RADIUS := 0.345
+const WHEEL_X := 0.80
+const AXLE_FRONT_Z := 1.49
+const AXLE_REAR_Z := -1.49
+# Vinish car: wheels at y=0.345, body origin on the ground plane.
+const VISUAL_Y := 0.0
 
 static var _model: Node3D = null
 static var _body_mesh: Mesh = null
@@ -75,12 +75,12 @@ static func _parts(mesh: Mesh, tint_paint: bool) -> Array:
 				if key == "":
 					key = "Other"
 				sm = (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
-				if tint_paint and key == "Paint":
+				if tint_paint and key.begins_with("Paint"):
 					(sm as StandardMaterial3D).albedo_color = Color(1.0, 1.0, 1.0)
 					(sm as StandardMaterial3D).vertex_color_use_as_albedo = true
 			else:
 				sm = mat
-			out.append({"key": key, "name": (n as Node3D).name, "mesh": m, "mat": (sm if sm != null else mat), "paint": (key == "Paint")})
+			out.append({"key": key, "name": (n as Node3D).name, "mesh": m, "mat": (sm if sm != null else mat), "paint": key.begins_with("Paint")})
 	elif is_wheel:
 		var wn := _model.find_child("Wheel_FL", true, false) as MeshInstance3D
 		var m := wn.mesh
@@ -105,11 +105,11 @@ static func _parts(mesh: Mesh, tint_paint: bool) -> Array:
 			if mat is StandardMaterial3D:
 				var smm := (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
 				key = smm.resource_name if smm.resource_name != "" else "Other"
-				if tint_paint and key == "Paint":
+				if tint_paint and key.begins_with("Paint"):
 					smm.albedo_color = Color(1.0, 1.0, 1.0)
 					smm.vertex_color_use_as_albedo = true
 				mat = smm
-			out.append({"key": key, "name": key, "mesh": m, "mat": mat, "paint": (key == "Paint")})
+			out.append({"key": key, "name": key, "mesh": m, "mat": mat, "paint": key.begins_with("Paint")})
 	_parts_cache[cache_key] = out
 	return out
 

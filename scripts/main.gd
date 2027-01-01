@@ -194,7 +194,7 @@ func _physics_process(delta: float) -> void:
 		var kmh: int = int(round(car.linear_velocity.length() * 3.6))
 		speed_label.text = "%d km/h" % kmh
 		if city != null and city.has_method("update_chunks"):
-			city.update_chunks(Vector2(car.global_position.x, car.global_position.z), 500.0)
+			city.update_chunks(Vector2(car.global_position.x, car.global_position.z), 250.0)
 	else:
 		_speed_fx = lerpf(_speed_fx, 0.0, clampf(delta * 6.0, 0.0, 1.0))
 		car.set_physics_process(false)

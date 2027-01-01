@@ -27,3 +27,16 @@
 - افزایش تعداد/تنوع props (چراغ‌های شب، ترافیک، عابرها، ماشین‌های پارک‌شده)
 - فعال‌سازی gevp و TrailRenderer (بدون plugin.cfg)
 - آپلود تصاویر پیش‌نمایش با کیفیت بالاتر
+
+### پیش‌نمایش‌های فاز ۲ (۱۰۲۴px، GitHub raw)
+- Street view (سطح راننده): https://raw.githubusercontent.com/vgo1387/tabriz-gta/main/previews/street_view.png
+- Aerial view (هوایی): https://raw.githubusercontent.com/vgo1387/tabriz-gta/main/previews/aerial_view.png
+- Close-up buildings (نزدیک ساختمان‌ها و ماشین‌های پارک‌شده): https://raw.githubusercontent.com/vgo1387/tabriz-gta/main/previews/closeup_buildings.png
+
+### وضعیت gevp / TrailRenderer
+- gevp: افزونه بدون plugin.cfg است (کنترلر VehicleBody3D مبتنی بر اسکریپت). خودروی بازی با VehicleBody3D و vehicle.gd معادل آن را پیاده‌سازی می‌کند؛ فعال‌سازی gevp نیاز به جایگزینی کامل کنترلر و بازسازی صحنه دارد و ریسک regression بالا. فعلاً فعال نشد.
+- TrailRenderer: دارای اسکریپت‌های C# است و به .NET نیاز دارد؛ .NET روی محیط نصب نیست. فعال نشد. به جای آن از skid_marks.gd سفارشی استفاده می‌شود.
+- TrailRenderer نیاز به .NET (نصب نشده)؛ gevp نیاز به جایگزینی vehicle controller (ریسک بالا).
+
+### تست headless
+- `godot --headless --path . --quit-after 20` → exit 0، ۰ SCRIPT ERROR (فقط RID leak معمول dummy renderer).

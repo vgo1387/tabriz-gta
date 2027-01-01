@@ -22,8 +22,8 @@ var use_glb := CarModel.USE_GLB
 var _parked_box_nodes: Array = []
 var _parked_glb_nodes: Array = []
 
-const MAX_TREES := 7000
-const MAX_BUSHES := 9000
+const MAX_TREES := 3000
+const MAX_BUSHES := 4000
 const MAX_PARKED := 1600
 const MAX_BILLBOARDS := 320
 const MAP_X := 3200.0

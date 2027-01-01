@@ -391,7 +391,7 @@ func _build_city():
     _roads_root = Node3D.new()
     _roads_root.name = "Roads"
     add_child(_roads_root)
-    update_chunks(Vector2.ZERO, 500.0)
+    update_chunks(Vector2.ZERO, 250.0)
     _populate_routes()
     _populate_landmark_anchors()
     # landmarks from OSM center file (still available)

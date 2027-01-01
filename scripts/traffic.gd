@@ -87,7 +87,7 @@ func build(source_routes: Array, max_cars: int = MAX_CARS) -> void:
 		for part in CarModel._parts(CarModel._body_mesh, true):
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.use_colors = part["key"] == "Paint"
+			mm.use_colors = (part["key"] as String).begins_with("Paint")
 			mm.mesh = part["mesh"]
 			mm.instance_count = max_cars
 			for i in max_cars:
