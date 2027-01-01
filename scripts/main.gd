@@ -10,6 +10,7 @@ const LandmarksScript := preload("res://scripts/landmarks.gd")
 const VehicleScript := preload("res://scripts/vehicle.gd")
 const SkidScript := preload("res://scripts/skid_marks.gd")
 const CarModelScript := preload("res://scripts/car_model.gd")
+const DecalsScript := preload("res://scripts/decals.gd")
 
 const SPAWN := Vector3(0.0, 2.2, 0.0)
 const CAM_NAMES := ["Chase", "Hood", "Cinematic"]
@@ -19,6 +20,8 @@ const QUALITY_KEYS := ["high", "low", "ultra"]
 var city
 var car: VehicleBody3D
 var skid_marks: MeshInstance3D
+var decals_node: Node3D
+var sun_light: DirectionalLight3D
 var props_node: Node3D
 var traffic_node: Node3D
 var pedestrians_node: Node3D
@@ -36,6 +39,7 @@ var _shake_time := 0.0
 var _speed_fx := 0.0
 
 func _ready() -> void:
+	_setup_environment()
 	city = Node3D.new()
 	city.set_script(CityScript)
 	city.name = "City"
@@ -48,6 +52,13 @@ func _ready() -> void:
 	add_child(props_node)
 	props_node.build(city.major_routes, city.all_routes, city)
 	print("PROPS OK")
+
+	decals_node = Node3D.new()
+	decals_node.set_script(DecalsScript)
+	decals_node.name = "Decals"
+	add_child(decals_node)
+	decals_node.build(city.all_routes)
+	print("DECALS OK")
 
 	# --- Dynamic actors (separate from the static city model) ---
 	traffic_node = Node3D.new()
@@ -169,6 +180,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				car.global_transform = Transform3D(Basis.IDENTITY, SPAWN)
 				car.linear_velocity = Vector3.ZERO
 				car.angular_velocity = Vector3.ZERO
+			KEY_L:
+				if car != null and car.has_method("set_headlights"):
+					car._headlights_on = not car._headlights_on
+					car.set_headlights(car._headlights_on)
 
 func _update_info() -> void:
 	info_label.text = "Graphics: %s   Camera: %s   Cars: %s" % [QUALITY_NAMES[quality_idx], CAM_NAMES[cam_mode], ("GLB" if glb_cars else "box")]
@@ -266,3 +281,51 @@ func _apply_shake(amount: float) -> void:
 	camera.rotate_object_local(Vector3.RIGHT, pitch)
 	camera.rotate_object_local(Vector3.UP, yaw)
 	camera.rotate_object_local(Vector3.FORWARD, roll)
+
+func _setup_environment() -> void:
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	var sky := Sky.new()
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color(0.32, 0.50, 0.82)
+	sky_mat.sky_horizon_color = Color(0.95, 0.62, 0.38)
+	sky_mat.ground_bottom_color = Color(0.18, 0.14, 0.10)
+	sky_mat.ground_horizon_color = Color(0.62, 0.48, 0.32)
+	sky.sky_material = sky_mat
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.55
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_exposure = 1.05
+	# Warm sunset fog.
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.95, 0.72, 0.48)
+	env.fog_light_energy = 0.85
+	env.fog_density = 0.007
+	env.fog_sky_affect = 0.35
+	env.fog_height = 2.0
+	env.fog_height_density = 0.04
+	# Volumetric fog that catches the light.
+	env.volumetric_fog_enabled = true
+	env.volumetric_fog_density = 0.012
+	env.volumetric_fog_albedo = Color(0.92, 0.78, 0.58)
+	env.volumetric_fog_emission = Color(0.0, 0.0, 0.0)
+	env.volumetric_fog_anisotropy = 0.35
+	env.volumetric_fog_length = 64.0
+	# Glow for headlights and emissive materials.
+	env.glow_enabled = true
+	env.glow_intensity = 0.55
+	env.glow_bloom = 0.12
+	env.glow_hdr_threshold = 1.0
+	var we := WorldEnvironment.new()
+	we.name = "WorldEnvironment"
+	we.environment = env
+	add_child(we)
+	# Low golden sun.
+	sun_light = DirectionalLight3D.new()
+	sun_light.name = "Sun"
+	sun_light.rotation_degrees = Vector3(-16.0, 35.0, 0.0)
+	sun_light.light_color = Color(1.0, 0.86, 0.62)
+	sun_light.light_energy = 1.7
+	sun_light.shadow_enabled = true
+	add_child(sun_light)

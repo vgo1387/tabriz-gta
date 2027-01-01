@@ -37,6 +37,9 @@ var _wheel_positions: Array = []
 var _wheel_spin := 0.0
 var _brake_input := 0.0
 var skid := 0.0
+var _headlights: Array = []
+var _headlights_on := true
+var _tail_lights: Array = []
 
 func _ready() -> void:
 	mass = 1250.0
@@ -52,6 +55,7 @@ func _ready() -> void:
 	visual = Node3D.new()
 	visual.name = "CarVisual"
 	_build_visual(CarModel.USE_GLB)
+	_build_headlights()
 
 	# wheels: front left/right steer, rear drive
 	var spots := [
@@ -152,6 +156,36 @@ func _build_visual(glb: bool) -> void:
 		wheel_mesh.rotation_degrees = Vector3(0.0, 0.0, 90.0)
 		visual.add_child(wheel_mesh)
 
+func _build_headlights() -> void:
+	# Front headlights (spot lights) and rear tail lights.
+	var hl_positions := [Vector3(-0.72, 0.55, -2.05), Vector3(0.72, 0.55, -2.05)]
+	for hp in hl_positions:
+		var sl := SpotLight3D.new()
+		sl.position = hp
+		sl.light_color = Color(1.0, 0.95, 0.82)
+		sl.light_energy = 3.2
+		sl.spot_range = 45.0
+		sl.spot_angle = 32.0
+		sl.shadow_enabled = true
+		visual.add_child(sl)
+		_headlights.append(sl)
+	# Rear tail lights (red).
+	var tail_positions := [Vector3(-0.72, 0.55, 2.05), Vector3(0.72, 0.55, 2.05)]
+	for tp in tail_positions:
+		var ol := OmniLight3D.new()
+		ol.position = tp
+		ol.light_color = Color(0.9, 0.1, 0.05)
+		ol.light_energy = 0.6
+		ol.omni_range = 4.0
+		visual.add_child(ol)
+		_tail_lights.append(ol)
+	set_headlights(_headlights_on)
+
+func set_headlights(on: bool) -> void:
+	_headlights_on = on
+	for sl in _headlights:
+		(sl as SpotLight3D).visible = on
+
 func set_glb_mode(on: bool) -> void:
 	if visual == null or on == use_glb:
 		return
@@ -236,10 +270,18 @@ func _physics_process(delta: float) -> void:
 	var slip := 0.0
 	if brake > 0.5 and speed > 2.5:
 		slip = 1.0
+	# Burnout / hard launch leaves marks too.
+	if throttle > 0.85 and speed < 9.0:
+		slip = maxf(slip, 0.85)
 	var lat_speed := absf(linear_velocity.dot(global_transform.basis.x))
 	if lat_speed > 2.2 and speed > 4.0:
 		slip = maxf(slip, clampf((lat_speed - 2.2) / 3.0 + 0.35, 0.0, 1.0))
 	skid = lerpf(skid, slip, clampf(delta * 8.0, 0.0, 1.0))
+
+	# Tail lights brighten under braking.
+	for ol in _tail_lights:
+		if ol != null:
+			(ol as OmniLight3D).light_energy = 4.0 if brake > 0.5 else 0.6
 
 func _fill_audio() -> void:
 	if _playback == null:
